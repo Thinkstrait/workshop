@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}{{ page }}, version {{ version.number }}{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+{% include "wiki/crumbs.html" %}
+<div class="heading">
+  <h2 class="place">{{ version.title }} <span class="tag">version {{ version.number }}{% if version.number == page.version %}, the present one{% endif %}</span></h2>
+  <div class="actions">
+    <a class="button quiet" href="{% wiki_url wiki 'wiki-versions' page.pk %}">All versions</a>
+    {% if may_change and version.number != page.version %}<form method="post" action="{% wiki_url wiki 'wiki-bring-back' page.pk version.number %}">{% csrf_token %}<button class="quiet" data-testid="bring-back">Bring back</button></form>{% endif %}
+  </div>
+</div>
+<p class="hint">Saved by {{ version.user.name }} on {{ version.at|date:"Y-m-d H:i" }}{% if version.note %}: {{ version.note }}{% endif %}</p>
+<article class="card formatted" data-testid="page-text">{{ html }}</article>
+{% endblock %}

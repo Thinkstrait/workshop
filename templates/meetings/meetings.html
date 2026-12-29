@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Meetings · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="meetings" %}{% endblock %}
+{% block content %}
+{% if form %}
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  <h2 class="first">New meeting</h2>
+  {% include "meetings/fields.html" %}
+  <div class="inline">
+    {% include "field.html" with field=form.repeat %}
+    {% include "field.html" with field=form.until class="short-day" %}
+    <small>Every month means the same weekday, like the second Monday. If there is no fifth one, it is the last. Holidays are left out.</small>
+  </div>
+  <div class="actions after"><button data-testid="save">Add meeting</button></div>
+</form>
+{% endif %}
+{% if rows %}
+{% if coming %}<p><a href="#meeting-{{ coming.pk }}">Go to the next meeting</a> <span class="hint">on {{ coming.day|date:"Y-m-d" }}</span></p>{% endif %}
+<table class="rows">
+  <thead><tr><th>Day</th><th>Time</th><th>Title</th><th>Place</th><th>Minutes</th></tr></thead>
+  <tbody>
+  {% for one in rows %}{% if one.holiday %}
+  <tr data-testid="left-out-row" class="left-out">
+    <td class="day">{{ one.day|date:"Y-m-d" }} <span class="hint">{{ one.day|date:"D" }}</span></td>
+    <td></td>
+    <td class="main">{{ one.title }}: left out, because it is a holiday ({{ one.holiday }})</td>
+    <td></td><td></td>
+  </tr>
+  {% else %}
+  <tr data-testid="meeting-row" id="meeting-{{ one.pk }}"{% if one == coming %} class="coming"{% endif %}>
+    <td class="day"><span data-testid="day">{{ one.day|date:"Y-m-d" }}</span> <span class="hint">{{ one.day|date:"D" }}</span></td>
+    <td class="day">{{ one.starts|date:"H:i" }}–{{ one.ends|date:"H:i" }}</td>
+    <td class="main"><a data-testid="open" href="{% url 'meeting' one.pk %}">{{ one.title }}</a></td>
+    <td>{{ one.place }}</td>
+    <td>{% if one.closed %}<span class="status closed">closed</span>{% elif one.settled %}<span class="status s-waiting">opened again</span>{% elif one.writer %}<span class="status s-in-progress">being written</span>{% endif %}</td>
+  </tr>
+  {% endif %}{% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no meetings yet.</p>{% endif %}
+{% endblock %}

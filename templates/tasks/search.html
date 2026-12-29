@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block head %}<h1>Search</h1>{% endblock %}
+{% block content %}
+<form method="get" novalidate class="card inline">
+  {% include "field.html" with field=form.search class="wide" %}
+  <button data-testid="find">Find</button>
+  <small>Looks in the titles, descriptions and comments of all tasks that you can see, also the finished ones, and in the pages of every wiki that you can read.</small>
+</form>
+{% if pages %}
+<h2>Pages of the wiki</h2>
+<div class="found">
+  {% for page in pages %}
+  <div data-testid="page-row">
+    <a data-testid="open" href="{{ page.address }}">{{ page }}</a> <span class="hint">{% if page.project %}{{ page.project.name }}{% else %}Wiki of the firm{% endif %}</span>
+    {% if page.excerpt %}<p>{{ page.excerpt }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% if more_pages %}<p class="hint">There are more. Add another word to narrow it down.</p>{% endif %}
+{% if tasks %}<h2>Tasks</h2>{% endif %}
+{% endif %}
+{% if limit %}<p class="hint">There are more; these are the newest {{ limit }}. Add another word to narrow it down.</p>{% endif %}
+{% if tasks %}{% include "tasks/table.html" with show_project=True %}
+{% elif text and not pages %}<p class="empty">Nothing found for “{{ text }}”.</p>{% endif %}
+{% endblock %}

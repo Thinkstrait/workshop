@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ wall.name|default:"Board" }} · {{ project.name }}{% endblock %}
+{% block width %}broad board-page{% endblock %}
+{% block scripts %}<script src="{% static 'board.js' %}" defer></script>{% endblock %}
+{% block head %}{% include "projects/head.html" with here="boards" %}
+{% if wall.is_there %}<div class="heading"><h2>{{ wall.name }}</h2>{% if wall.stretch %}<span class="hint">{{ wall.stretch.days_text }}</span> <a class="button quiet" href="{% url 'stretch-days' project.key %}">Open points by day</a>{% elif rights.manage %}<a class="button quiet" href="{% url 'edit-board' project.key wall.board.pk %}">Edit this board</a>{% endif %}</div>{% endif %}
+{% endblock %}
+{% block content %}
+{% if wall.is_there %}
+<div id="board" data-address="{{ wall.address }}" data-lanes="{{ wall.board.lanes }}" data-csrf="{{ csrf_token }}"{% if rights.work %} data-movable{% endif %}>
+{% for lane in lanes %}
+{% if divided %}<section class="lane" data-testid="lane" data-lane="{{ lane.name }}" data-key="{{ lane.key }}">
+<h3>{{ lane.shown }} <span class="hint">{{ lane.count }}</span></h3>{% endif %}
+<div class="wall">
+  {% for cell in lane.cells %}{% include "boards/column.html" with first=forloop.parentloop.first %}{% endfor %}
+</div>
+{% if divided %}</section>{% endif %}
+{% endfor %}
+</div>
+{% if rights.work %}<p class="hint" id="how-to-move">With the keyboard: Shift and an arrow key moves the card that has the focus.</p>{% endif %}
+{% else %}<p class="empty">No stretch is running, so there is nothing on this board. <a href="{% url 'stretches' project.key %}">To the stretches</a></p>{% endif %}
+{% endblock %}

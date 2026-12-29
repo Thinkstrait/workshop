@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Types{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Types of tasks</h1>{% endblock %}
+{% block content %}
+<p class="hint">People choose from them in this order; the first one is chosen from the start. In the settings of a project its managers decide which of them it uses.</p>
+<table class="rows">
+  <thead><tr><th>Name</th><th>Text from the start</th><th></th></tr></thead>
+  <tbody>
+  {% for type in types %}
+  <tr data-testid="type-row">
+    <td class="main">{{ type.name }}</td>
+    <td><div class="text">{{ type.text }}</div></td>
+    <td class="end"><div class="actions">
+      <a class="button quiet" data-testid="edit" href="{% url 'type' type.pk %}" aria-label="Edit {{ type.name }}">Edit</a>
+      <form method="post" action="{% url 'type-up' type.pk %}">{% csrf_token %}<button class="quiet" data-testid="up" aria-label="Move {{ type.name }} up"{% if forloop.first %} disabled{% endif %}>Up</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>New type</h2>
+{% include "custom/type_form.html" with button="Add type" %}
+{% endblock %}

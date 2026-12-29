@@ -1,0 +1,23 @@
+{% extends "hours/page.html" %}
+{% block title %}Months{% endblock %}
+{% block name %}{% if own %}My months{% else %}Months of {{ person.name }}{% endif %}{% endblock %}
+{% block content %}
+<p class="hint">Due is a fifth of the weekly hours for each day from Monday to Friday that isn't a holiday; for the present month, of all its days. The balance carries over from month to month{% if own %}. After handing in you can't change the month any more{% endif %}.</p>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Month</th><th>State</th><th class="num">Due</th><th class="num">Worked</th><th class="num">Balance</th><th></th></tr></thead>
+  <tbody>
+  {% for month in rows %}
+  <tr data-testid="month-row" data-month="{{ month.name }}">
+    <td class="main">{{ month.first|date:"F Y" }}{% if month.is_open and month.record.reason %}<div class="danger give-back">Given back by {{ month.record.judge.name }}: <span data-testid="give-back-reason">{{ month.record.reason }}</span></div>{% endif %}</td>
+    <td><span class="status{% if month.state == 'approved' %} s-done{% elif month.state == 'handed in' %} s-waiting{% endif %}" data-testid="state">{{ month.state }}</span></td>
+    <td class="num" data-label="due"><span data-testid="due-hours">{{ month.due_text }}</span></td>
+    <td class="num" data-label="worked"><span data-testid="worked">{{ month.worked_text }}</span></td>
+    <td class="num" data-label="balance"><span data-testid="balance">{{ month.balance_text }}</span></td>
+    <td class="end">{% if own and month.is_open %}<form method="post" action="{% url 'hand-in' month.name %}"{% if not month.is_over %} data-confirm="{{ month.first|date:'F Y' }} isn't over yet, and after handing it in you can't enter hours for it any more. Hand it in now?"{% endif %}>{% csrf_token %}<button{% if not month.is_over %} class="quiet"{% endif %} data-testid="hand-in" aria-label="Hand in {{ month.first|date:'F Y' }}">Hand in</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no hours yet.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "hours/page.html" %}
+{% block title %}Changes of hours{% endblock %}
+{% block name %}Changes of hours{% endblock %}
+{% block content %}
+<p class="hint">{% if own %}Everything that was entered, changed or deleted in your projects. <a href="{% url 'time-history' %}">Only what was done with the hours of others</a>{% else %}What somebody has entered, changed or deleted for somebody else. <a href="{% url 'time-history' %}?own=1">Also what people have done with their own hours</a>{% endif %}</p>
+{% if changes %}
+<table class="rows history">
+  <thead><tr><th>When</th><th>Who</th><th>What</th><th>From</th><th>To</th><th>Whose</th><th>Task</th></tr></thead>
+  <tbody>
+  {% for change in changes %}
+  <tr data-testid="change-row">
+    <td class="day">{{ change.at|date:"Y-m-d H:i" }}</td>
+    <td>{{ change.user.name }}</td>
+    <td>{{ change.what|word }}</td>
+    <td><div class="text">{{ change.old|default:"–" }}</div></td>
+    <td><div class="text">{{ change.new|default:"–" }}</div></td>
+    <td>{{ change.person.name }}</td>
+    <td class="main"><a href="{% url 'task' change.number %}">{{ change.number }} {{ change.title }}</a> <span class="key">{{ change.project.key }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="list-end"><span></span><nav aria-label="Pages">
+  {% if changes.has_previous %}<a class="button quiet" href="?page={{ changes.previous_page_number }}{% if own %}&amp;own=1{% endif %}">‹ Newer</a>{% endif %}
+  {% if changes.has_next %}<a class="button quiet" href="?page={{ changes.next_page_number }}{% if own %}&amp;own=1{% endif %}">Older ›</a>{% endif %}
+</nav></div>
+{% else %}<p class="empty">Nothing yet.</p>{% endif %}
+{% endblock %}

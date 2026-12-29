@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+{% comment %}For the client, so without the heading of the other pages and the name of whoever looks at it.
+Only what milestone_views._done gives is here. The bar at the top isn't printed.{% endcomment %}
+<html lang="{% lang %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }}</title>
+<link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+{% lang as code %}{% if code == "de" %}<script src="{% static 'de.js' %}" defer></script>{% endif %}<script src="{% static 'app.js' %}" defer></script>
+</head>
+<body class="client">
+<nav class="not-printed" aria-label="This page">
+  <a href="{% url 'milestone' pk %}">Back</a>
+  <button type="button" class="quiet" id="print">Print</button>
+  <a class="button quiet" data-testid="markdown" href="{% url 'milestone-done-file' pk %}" download>As a text file (Markdown)</a>
+  {% if hidden %}<span class="hint">{{ hidden }} more in projects that you can't see. {{ hidden|pluralize:"It is,They are" }} missing here.</span>{% endif %}
+  {% language_choice %}
+</nav>
+{% if clock %}{% include "hours/bar.html" with short=True %}{% endif %}
+<main id="content">
+  <p class="about">{% if project %}{{ project }}, {% endif %}{{ day }}</p>
+  <h1>{{ name }}</h1>
+  <h2>What we've done</h2>
+  {% for kind, texts in groups %}
+  <section data-testid="type-group">
+    <h3>{{ kind }}</h3>
+    <ul>{% for text in texts %}<li class="text" data-testid="done-row">{{ text }}</li>{% endfor %}</ul>
+  </section>
+  {% empty %}<p>Nothing is finished yet.</p>
+  {% endfor %}
+</main>
+</body>
+</html>

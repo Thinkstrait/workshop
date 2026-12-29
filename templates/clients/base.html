@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% comment %}All pages for people from outside: nothing of our own menus, bars or numbers is on them.{% endcomment %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}for-clients{% endblock %}
+{% block nav %}
+  <a class="brand" href="{% if user.is_client %}{% url 'client' %}{% else %}/{% endif %}">Workshop</a>
+  {% if user.is_client %}
+  <nav aria-label="Main"><a href="{% url 'client' %}"{% if request.path == '/client' %} aria-current="page"{% endif %}>My projects</a></nav>
+  <form class="who" method="post" action="{% url 'logout' %}">{% csrf_token %}<span>{{ user.name }}</span> <button class="quiet" data-testid="logout">Sign out</button></form>
+  {% endif %}
+{% endblock %}
+{% block bars %}{% endblock %}
+{% block width %}medium{% endblock %}

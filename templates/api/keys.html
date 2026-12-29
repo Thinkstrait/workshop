@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Keys{% endblock %}
+{% block head %}<div class="heading"><h1>My keys</h1><a class="button quiet" href="{% url 'api-help' %}">How it works</a></div>{% endblock %}
+{% block content %}
+<p class="hint">With a key another program can do what you can do here: a time clock, the accountant's software, a script. It can never do more than you yourself can at that moment.</p>
+{% if text %}
+<section class="card notice">
+  <h2>The new key</h2>
+  <p>Copy it now. It is shown only this once: we don't keep it in a way that anybody could read.</p>
+  <p><code class="secret" data-testid="new-key">{{ text }}</code></p>
+</section>
+{% endif %}
+<form method="post" class="card" novalidate autocomplete="off" action="{% url 'keys' %}">
+  <h2>Make a key</h2>
+  {% csrf_token %}
+  {% include "field.html" with field=form.name %}
+  {% include "check.html" with field=form.may_write %}
+  {% include "field.html" with field=form.projects %}
+  {% include "field.html" with field=form.last_day %}
+  <button data-testid="save">Make the key</button>
+</form>
+{% if keys %}{% include "api/key_table.html" %}{% else %}<p class="hint">You have no keys.</p>{% endif %}
+{% endblock %}

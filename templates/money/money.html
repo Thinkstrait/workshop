@@ -1,0 +1,30 @@
+{% extends "money/page.html" %}
+{% block title %}Money{% endblock %}
+{% block name %}Money{% endblock %}
+{% block content %}
+<p class="hint">{% if user.is_admin %}All projects{% else %}The projects that you manage{% endif %}, each one without those inside it. Invoiced and paid are without tax, and cancelled invoices don't count. Left is what was invoiced minus the costs.</p>
+{% include "money/no_rate.html" %}
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Project</th><th class="num">Invoiced (€)</th><th class="num">Paid (€)</th><th class="num">Costs (€)</th><th class="num">Left (€)</th></tr></thead>
+  <tbody>
+  {% for project, indent, numbers in rows %}
+  <tr data-testid="project-row">
+    <td class="main">{{ indent }}<span class="key">{{ project.key }}</span> <a href="{% url 'budget' project.key %}">{{ project.name }}</a></td>
+    <td class="num" data-label="invoiced"><span data-testid="invoiced">{{ numbers.0 }}</span></td>
+    <td class="num" data-label="paid"><span data-testid="paid">{{ numbers.1 }}</span></td>
+    <td class="num" data-label="costs"><span data-testid="costs">{{ numbers.2 }}</span></td>
+    <td class="num" data-label="left"><span data-testid="left">{{ numbers.3 }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr class="whole">
+    <td class="main">All</td>
+    <td class="num" data-label="invoiced"><span data-testid="all-invoiced">{{ sums.0 }}</span></td>
+    <td class="num" data-label="paid"><span data-testid="all-paid">{{ sums.1 }}</span></td>
+    <td class="num" data-label="costs"><span data-testid="all-costs">{{ sums.2 }}</span></td>
+    <td class="num" data-label="left"><span data-testid="all-left">{{ sums.3 }}</span></td>
+  </tr></tfoot>
+</table>
+{% else %}<p class="empty">There are no projects yet.</p>{% endif %}
+{% endblock %}

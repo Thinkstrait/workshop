@@ -1,0 +1,27 @@
+{% comment %}A column in one lane. Needs: cell, lane, first = it is the first lane, wall, rights, divided.{% endcomment %}
+<section class="column{% if cell.too_many %} crowded{% endif %}" data-testid="column" data-status="{{ cell.status.name }}" aria-label="{{ cell.status.name }}{% if divided %}, {{ lane.shown }}{% endif %}">
+  <header>
+    <h4>{{ cell.status.name }}{% if first %} <span class="hint" title="Cards in this column">{{ cell.count }}</span>{% endif %}</h4>
+    {% if first %}
+    {% if cell.too_many %}<span class="too-many" data-testid="too-many">too many: {{ cell.count }} instead of {{ cell.limit }}</span>{% endif %}
+    {% if rights.manage %}
+    <form method="post" action="{{ wall.address }}/limits" novalidate autocomplete="off" class="limit">{% csrf_token %}<input type="hidden" name="status" value="{{ cell.status.name }}"><label>at most <input name="limit" inputmode="numeric" maxlength="5" data-testid="limit" value="{{ cell.limit|default_if_none:"" }}" aria-label="At most so many cards in {{ cell.status.name }}"></label><button class="quiet" data-testid="save-limit" aria-label="Save the limit of {{ cell.status.name }}">Set</button></form>
+    {% elif cell.limit is not None %}<span class="hint">at most <span data-testid="limit">{{ cell.limit }}</span></span>{% endif %}
+    {% endif %}
+  </header>
+  <div class="cards">
+  {% for task in cell.cards %}
+  <article class="ticket{% if not task.is_open %} closed{% endif %}" data-testid="card" data-number="{{ task.pk }}" data-version="{{ task.version }}"{% if rights.work %} tabindex="0" aria-describedby="how-to-move"{% endif %}>
+    <div class="ticket-top"><span class="hint" data-testid="number">{{ task.pk }}</span>{% if task.priority == "high" or task.priority == "urgent" %} <span class="p-{{ task.priority }}">{{ task.priority }}</span>{% endif %}{% if task.is_blocked and task.is_open %} <span class="blocked" data-testid="blocked" title="It can't be done before another task that is still open">blocked</span>{% endif %}</div>
+    <a class="ticket-title" href="{% url 'task' task.pk %}" draggable="false" data-testid="title">{{ task.title }}</a>
+    {% if task.given_to or task.due or task.check_total or task.points is not None %}<div class="ticket-end">
+      {% if task.given_to %}<span data-testid="assignee">{{ task.given_to }}</span>{% endif %}
+      {% if task.due %}<span class="ticket-day"><span data-testid="due">{{ task.due|date:"Y-m-d" }}</span>{% if task.late %} <span class="late" data-testid="late">late</span>{% endif %}</span>{% endif %}
+      {% if task.check_total %}<span class="tag" title="Checklist" data-testid="check-count">{{ task.check_done }} of {{ task.check_total }}</span>{% endif %}
+      {% if task.points is not None %}<span class="tag">{{ task.points }} point{{ task.points|pluralize }}</span>{% endif %}
+    </div>{% endif %}
+  </article>
+  {% endfor %}
+  </div>
+  {% if rights.work %}<form method="post" action="{{ wall.address }}/cards" novalidate autocomplete="off" class="add-card">{% csrf_token %}<input type="hidden" name="status" value="{{ cell.status.name }}"><input type="hidden" name="lanes" value="{{ wall.board.lanes }}"><input type="hidden" name="lane" value="{{ lane.key }}"><input name="title" maxlength="250" data-testid="card-title" placeholder="New card" aria-label="Title of a new card in {{ cell.status.name }}{% if divided %}, {{ lane.shown }}{% endif %}"><button class="quiet" data-testid="add-card" aria-label="Add the card">Add</button></form>{% endif %}
+</section>

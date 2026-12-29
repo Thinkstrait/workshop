@@ -1,0 +1,24 @@
+{% extends "hours/page.html" %}
+{% block title %}Kinds of work{% endblock %}
+{% block name %}Kinds of work{% endblock %}
+{% block content %}
+<div class="medium">
+<p class="hint">People choose from them when they enter hours. Hours with a kind that you remove keep it.</p>
+<form method="post" action="{% url 'work-kinds' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  <button data-testid="save">Add kind of work</button>
+</form>
+<table class="rows">
+  <thead><tr><th>Name</th><th></th></tr></thead>
+  <tbody>
+  {% for kind in kinds %}
+  <tr data-testid="kind-row">
+    <td class="main">{{ kind.name }}</td>
+    <td class="end"><form method="post" action="{% url 'remove-kind' kind.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ kind.name }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

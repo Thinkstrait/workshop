@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block head %}<h1>Sign up</h1>{% endblock %}
+{% block content %}
+{% if first %}<p class="notice">Nobody has signed up yet. The first person becomes the administrator.</p>{% endif %}
+<form method="post" novalidate class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name %}
+  {% include "field.html" with field=form.email %}
+  {% include "field.html" with field=form.password %}
+  <div class="actions"><button data-testid="save">Sign up</button></div>
+</form>
+<p>You have an account already? <a href="{% url 'login' %}">Sign in</a></p>
+{% if first %}
+<form method="post" action="{% url 'bring-in-backup' %}" enctype="multipart/form-data" novalidate class="card">
+  {% csrf_token %}
+  <h2>Or bring in a backup</h2>
+  <p>Then everything is as it was when the backup was made, and nobody has to sign up again.</p>
+  {% include "field.html" with field=backup_form.backup %}
+  <div class="actions"><button class="quiet" data-testid="bring-in">Bring in</button></div>
+</form>
+{% endif %}
+{% endblock %}

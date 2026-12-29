@@ -1,0 +1,2 @@
+{% comment %}Needs: chart.{% endcomment %}
+<nav class="zoom" aria-label="Scale">{% for zoom in chart.zooms %}<a href="?zoom={{ zoom }}"{% if zoom == chart.zoom %} aria-current="true"{% endif %}>{{ zoom|capfirst }}</a>{% endfor %}</nav>

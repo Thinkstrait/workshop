@@ -1,0 +1,12 @@
+<form method="post" novalidate autocomplete="off" class="card medium" data-keep="You have changed the field without saving it. Go on and lose those entries?"{% if form.is_bound %} data-unsaved{% endif %}>
+  {% csrf_token %}
+  {% for input, kinds in form.parts %}
+  <div{% if kinds %} data-kinds="{{ kinds }}"{% endif %}>
+  {% if input.name == "for_types" %}{% include "checks.html" with field=input %}
+  {% elif input.name == "required" or input.name == "in_list" or input.name == "managers_only" %}{% include "check.html" with field=input %}
+  {% else %}{% include "field.html" with field=input %}{% endif %}
+  </div>
+  {% endfor %}
+  <datalist id="number-fields">{% for number in form.number_fields %}<option value="{{ number.name }}"></option>{% endfor %}</datalist>
+  <div class="actions"><button data-testid="save">{{ button }}</button>{% if field %} <a href="{% url 'fields' %}">Cancel</a>{% endif %}</div>
+</form>

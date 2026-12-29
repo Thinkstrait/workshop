@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Decisions · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="decisions" %}{% endblock %}
+{% block content %}
+<form method="get" novalidate class="card inline">
+  {% include "field.html" with field=form.search class="wide" %}
+  <button data-testid="find">Find</button>
+</form>
+{% if decisions %}
+<table class="rows">
+  <thead><tr><th>Number</th><th>Decision</th><th>Meeting</th></tr></thead>
+  <tbody>
+  {% for one in decisions %}
+  <tr data-testid="decision-row"{% if one.replaced_by %} class="replaced"{% endif %}>
+    <td class="day"><b data-testid="decision-number">{{ one.label }}</b></td>
+    <td class="main"><span class="text">{{ one.text }}</span>{% if one.replaced_by %} <span class="danger">replaced by <span data-testid="replaced-by">{{ one.replaced_by.label }}</span></span>{% endif %}</td>
+    <td><a data-testid="open" href="{% url 'meeting' one.point.meeting_id %}#entry-{{ one.pk }}">{{ one.point.meeting.title }}, {{ one.point.meeting.day|date:"Y-m-d" }}</a>{% if not one.point.meeting.closed %} <span class="tag">minutes not closed</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% elif text %}<p class="empty">Nothing found for “{{ text }}”.</p>
+{% else %}<p class="empty">Nothing has been decided yet.</p>{% endif %}
+{% endblock %}

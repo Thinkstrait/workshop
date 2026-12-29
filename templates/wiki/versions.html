@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}Versions of {{ page }}{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+{% include "wiki/crumbs.html" %}
+<form method="get" action="{% wiki_url wiki 'wiki-compare' page.pk %}" id="compare-form" class="heading">
+  <h2 class="place">Versions of “{{ page }}”</h2>
+  {% if versions|length > 1 %}<button data-testid="compare">Compare the two chosen ones</button>{% endif %}
+</form>
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>First</th><th>Second</th><th>When</th><th>Who</th><th>Note</th><th></th></tr></thead>
+  <tbody>
+  {% for version in versions %}
+  <tr data-testid="version-row">
+    <td class="num">{{ version.number }}</td>
+    <td data-label="first"><input type="radio" form="compare-form" name="first" value="{{ version.number }}" data-testid="first" aria-label="Compare version {{ version.number }}" autocomplete="off"{% if forloop.counter == 2 %} checked{% endif %}></td>
+    <td data-label="second"><input type="radio" form="compare-form" name="second" value="{{ version.number }}" data-testid="second" aria-label="with version {{ version.number }}" autocomplete="off"{% if forloop.first %} checked{% endif %}></td>
+    <td class="day">{{ version.at|date:"Y-m-d H:i" }}</td>
+    <td>{{ version.user.name }}</td>
+    <td class="main">{{ version.note }}{% if version.title != page.title %} <span class="hint">called “{{ version.title }}”</span>{% endif %}</td>
+    <td class="end"><div class="actions">
+      <a class="button quiet" data-testid="show" href="{% wiki_url wiki 'wiki-version' page.pk version.number %}">Show</a>
+      {% if may_change %}<form method="post" action="{% wiki_url wiki 'wiki-bring-back' page.pk version.number %}">{% csrf_token %}<button class="quiet" data-testid="bring-back"{% if forloop.first %} disabled title="This is the present one"{% endif %}>Bring back</button></form>{% endif %}
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

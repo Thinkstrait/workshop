@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block head %}
+<div class="heading"><h1>Projects</h1><div class="actions"><a class="button quiet" href="{% url 'templates' %}">Templates</a> <a class="button quiet" href="{% url 'archive' %}">Archive</a>{% if user.is_admin %} <a class="button quiet" href="{% url 'copy-project' %}">Copy a project</a> <a class="button" href="{% url 'new-project' %}">New project</a>{% endif %}</div></div>
+{% endblock %}
+{% block content %}
+<div class="list">
+{% for depth, project in tree %}
+  {% include "projects/row.html" %}
+{% empty %}
+  <p class="empty">{% if user.is_admin %}There are no projects yet.{% else %}There are no projects that you can see yet. A manager can add you to one.{% endif %}</p>
+{% endfor %}
+</div>
+{% endblock %}

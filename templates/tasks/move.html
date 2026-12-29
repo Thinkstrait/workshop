@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Move task {{ task.pk }}{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'project' project.key %}">{{ project.name }}</a> / <a href="{% url 'task' task.pk %}">{{ task.title }}</a></p>
+<h1>Move task {{ task.pk }} to {{ plan.target.name }}?</h1>
+{% endblock %}
+{% block content %}
+<p>“{{ task.title }}”{% if plan.tasks|length > 1 %} moves with {{ plan.tasks|length|add:"-1" }} subtask{{ plan.tasks|length|add:"-1"|pluralize }}{% else %} moves{% endif %} from {{ project }} to {{ plan.target }}. Numbers, comments, files, hours and history stay.</p>
+{% if plan.losses %}
+<h2>This is removed, because it doesn't exist there</h2>
+<table class="rows">
+  <thead><tr><th>What</th><th>Of the task</th></tr></thead>
+  <tbody>
+  {% for loss in plan.losses %}<tr data-testid="lost-row"><td class="main">{{ loss.what }}</td><td>{{ loss.task.pk }} {{ loss.task.title }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nothing gets lost.</p>{% endif %}
+<form method="post" action="{% url 'move-task' task.pk %}" class="after">
+  {% csrf_token %}<input type="hidden" name="move_project" value="{{ plan.target.key }}"><input type="hidden" name="seen" value="{{ plan.fingerprint }}">
+  <div class="actions"><button data-testid="confirm">Move</button> <a href="{% url 'task' task.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

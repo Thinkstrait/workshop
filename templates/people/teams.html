@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block head %}<h1>Teams</h1>{% endblock %}
+{% block content %}
+<p class="hint">A team can be a member of a project, on the page “Members” there: then everybody in it has the role. Tasks can be given to a team, and the lead can hand them out. The lead also approves the holidays of the people in the team.</p>
+{% if teams %}
+<table class="rows">
+  <thead><tr><th>Team</th><th>Lead</th><th>People</th></tr></thead>
+  <tbody>
+  {% for team in teams %}
+  <tr data-testid="team-row">
+    <td class="main"><a data-testid="open" href="{% url 'team' team.pk %}">{{ team.name }}</a></td>
+    <td>{{ team.lead.name }}</td>
+    <td>{% for person in team.people.all %}{{ person.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no teams yet.</p>{% endif %}
+<h2>New team</h2>
+<form method="post" action="{% url 'teams' %}" novalidate class="card inline" autocomplete="off">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  {% include "field.html" with field=form.lead %}
+  <button data-testid="save">Save</button>
+</form>
+{% endblock %}

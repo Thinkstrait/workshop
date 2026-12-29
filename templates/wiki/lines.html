@@ -1,0 +1,5 @@
+{% comment %}Two texts compared line by line. Needs: lines.{% endcomment %}
+<div class="lines">
+{% for what, line in lines %}{% if what == "added" %}<ins data-testid="added-line">{{ line }}</ins>{% elif what == "removed" %}<del data-testid="removed-line">{{ line }}</del>{% elif what == "same" %}<div>{{ line }}</div>{% else %}<p>{{ line }} lines without changes</p>{% endif %}
+{% endfor %}
+</div>

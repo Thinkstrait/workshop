@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Timeline{% endblock %}
+{% block width %}broad{% endblock %}
+{% block scripts %}<script src="{% static 'timeline.js' %}" defer></script>{% endblock %}
+{% block head %}<div class="heading"><h1>Timeline of all projects</h1>{% include "tasks/timeline_zoom.html" %}</div>{% endblock %}
+{% block content %}
+{% if chart.bars %}
+<div id="timeline" class="timeline projects" data-testid="timeline" data-day-width="{{ chart.day_width }}" data-first="{{ chart.first|date:'Y-m-d' }}"{% if chart.shows_today %} data-today="{{ chart.today }}"{% endif %}>
+  <div class="tl-corner"><span>Project</span></div>
+  {% include "tasks/timeline_head.html" %}
+  <div class="tl-names">
+  {% for bar in chart.bars %}
+    <div class="tl-row" data-testid="line-row" data-project="{{ bar.project.key }}"><span class="tl-title" style="padding-left:{{ bar.indent }}px"><span class="key">{{ bar.project.key }}</span> <a href="{% url 'timeline' bar.project.key %}" title="{{ bar.project.name }}">{{ bar.project.name }}</a></span></div>
+  {% endfor %}
+  </div>
+  <div class="tl-pane"><div class="tl-canvas" style="width:{{ chart.width }}px;height:{{ chart.height }}px">
+    {% if chart.shows_today %}<div class="tl-today" data-testid="today" style="left:{{ chart.today }}px" title="Today, {{ chart.now|date:'Y-m-d' }}"></div>{% endif %}
+    {% for bar in chart.bars %}
+    <div class="bar" data-testid="bar" data-project="{{ bar.project.key }}" data-start="{{ bar.first|date:'Y-m-d' }}" data-end="{{ bar.last|date:'Y-m-d' }}" style="left:{{ bar.x }}px;top:{{ bar.y }}px;width:{{ bar.width }}px" title="{{ bar.project.name }}&#10;{{ bar.first|date:'Y-m-d' }} to {{ bar.last|date:'Y-m-d' }}">
+      <div class="tl-body"><div style="width:{{ bar.percent }}%"></div></div>
+      <span class="tl-percent" data-testid="percent">{{ bar.percent }} %</span>
+    </div>
+    {% endfor %}
+  </div></div>
+</div>
+<p class="hint">From the first to the last day of the tasks in a project, without those that are cancelled. Darker: how much of it is done, weighted by the estimated hours.</p>
+{% else %}<p class="empty">No project that you can see has tasks with dates.</p>{% endif %}
+{% if without %}<p class="hint">Without dates: {% for project in without %}<a href="{% url 'timeline' project.key %}">{{ project.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% endblock %}

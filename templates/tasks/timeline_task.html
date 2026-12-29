@@ -1,0 +1,1 @@
+<a href="{% url 'task' task.pk %}">{{ task.title }}</a> <span class="hint">({{ task.pk }}{% if task.project_id != project.pk %}, {{ task.project.name }}{% endif %}{% if task.start or task.due %}, {{ task.start|date:"Y-m-d" }} to {{ task.due|date:"Y-m-d" }}{% else %}, no dates{% endif %})</span>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}Unlinked and missing pages{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% wiki_url wiki 'wiki' %}">Wiki</a></p>
+<h2>Pages that nobody links to</h2>
+{% if unlinked %}<ul class="plain">{% for page in unlinked %}<li data-testid="unlinked-row"><a href="{% page_url wiki page %}">{{ page }}</a></li>{% endfor %}</ul>
+{% else %}<p class="empty">There are none.</p>{% endif %}
+<h2>Pages that are linked but don't exist</h2>
+{% for title, here in missing %}
+<div class="line" data-testid="missing-row">
+  <div><b>{{ title }}</b><div class="hint">Linked in: {% include "wiki/here.html" with testid="" %}</div></div>
+  {% if wiki.may_write %}<a class="button quiet" href="{% new_page_url wiki title %}" aria-label="Make {{ title }}">Make it</a>{% endif %}
+</div>
+{% empty %}<p class="empty">There are none.</p>
+{% endfor %}
+{% endblock %}

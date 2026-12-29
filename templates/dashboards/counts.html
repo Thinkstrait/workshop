@@ -1,0 +1,5 @@
+{% if data.rows %}<table class="small-table">
+  {% if box.block.kind != "tasks by status" %}<thead><tr><th></th><th></th><th class="num">Open</th><th class="num">All</th></tr></thead>{% endif %}
+  {% for name, open, all in data.rows %}<tr data-testid="count-row" data-name="{{ name }}"><th scope="row">{{ name|word }}</th><td><progress max="{{ data.most }}" value="{{ all }}" aria-hidden="true"></progress></td>{% if open is not None %}<td class="num" data-testid="open-count">{{ open }}</td>{% endif %}<td class="num" data-testid="count">{{ all }}</td></tr>
+  {% endfor %}
+</table>{% else %}<p class="empty">No tasks yet.</p>{% endif %}

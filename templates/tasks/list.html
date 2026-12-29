@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{% if project %}Tasks · {{ project.name }}{% else %}All tasks{% endif %}{% endblock %}
+{% block width %}broad{% endblock %}
+{% block head %}{% if project %}{% include "projects/head.html" with here="tasks" %}{% else %}<h1>All tasks</h1>{% endif %}{% endblock %}
+{% block content %}
+{% if failed %}
+<div class="card failed" role="alert">
+  <h2>These could not be changed</h2>
+  {% for number, title, reason in failed %}<p data-testid="failed-row"><a href="{% url 'task' number %}">{{ title }}</a> <span class="hint">({{ number }})</span>: {{ reason }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% if incomplete %}<p class="hint">Something was left out here: this list was asked for a column that doesn't exist or that you can't see.</p>{% endif %}
+{% for hint in list.hints %}<p class="hint">{{ hint }}</p>{% endfor %}
+
+{% if project %}{% if rights.work or rights.reads_all %}<div class="actions list-tools">{% if rights.work %}<a class="button quiet" href="{% url 'insert-template' project.key %}">Insert a template</a>{% endif %}{% if rights.reads_all %}<a class="button quiet" href="{% url 'task-bin' project.key %}">Deleted tasks</a>{% endif %}</div>{% endif %}{% endif %}
+<div class="views">
+  <span class="hint">Views:</span>
+  <a href="{{ standard }}"{% if not view %} class="now"{% endif %}>Open tasks</a>
+  {% for one, link, can_change in saved %}
+  <span class="view" data-testid="view-row"><a href="{{ link }}" data-testid="show"{% if one == view %} class="now" aria-current="true"{% endif %}>{{ one.name }}</a>{% if one.first %} <span class="tag" title="Everybody sees this view first">first</span>{% elif one.shared %} <span class="tag" title="For everybody, made by {{ one.owner.name }}">shared</span>{% endif %}{% if can_change %}<form method="post" action="{% url 'delete-view' one.pk %}"{% if one.shared %} data-confirm="Delete the view “{{ one.name }}” for everybody?"{% endif %}>{% csrf_token %}<button class="quiet" data-testid="delete" aria-label="Delete the view {{ one.name }}" title="Delete this view">✕</button></form>{% endif %}</span>
+  {% endfor %}
+</div>
+
+<details class="card setup" open id="list-setup">
+<summary>Filters, columns and order</summary>
+<form method="get" action="{{ scope.address }}" novalidate autocomplete="off" id="list-form">
+  {% if view %}<input type="hidden" name="view" value="{{ view.pk }}">{% endif %}
+  <div class="inline">
+    {% include "tasks/simple_filters.html" %}
+  </div>
+  {% include "tasks/filters.html" %}
+  <div class="inline">
+    {% include "field.html" with field=form.columns class="wide" %}
+    {% for sort, down in form.sorts %}
+    <div class="field sort"><label for="{{ sort.id_for_label }}">{{ sort.label }}</label><span>{{ sort }}<label title="The largest or the last first">{{ down }} {{ down.label }}</label></span></div>
+    {% endfor %}
+    {% include "field.html" with field=form.group %}
+    <button data-testid="find">Find</button>
+  </div>
+  <div id="column-names" class="chips" hidden></div>
+  <p class="hint">All filters have to be true. “me” is whoever looks at the list. “In the next days” counts today as the first day.</p>
+</form>
+{% if not project.archived %}<form method="post" action="{{ scope.address }}/views" novalidate autocomplete="off" class="inline save-view" id="view-form">
+  {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+  {% include "field.html" with field=view_form.view_name class="wide" %}
+  {% if view_form.shared %}{% include "check.html" with field=view_form.shared %}{% include "check.html" with field=view_form.first_view %}{% endif %}
+  <button class="quiet" data-testid="save-view">Save view</button>
+</form>{% endif %}
+</details>
+
+{% if can_pick %}
+<form method="post" action="{{ scope.address }}/change" novalidate autocomplete="off" class="card inline change" id="change-form">
+  {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+  <b id="picked-count">Change the ticked tasks:</b>
+  {% include "field.html" with field=picked_form.set_status %}
+  {% include "field.html" with field=picked_form.set_assignee %}
+  {% include "field.html" with field=picked_form.set_priority %}
+  {% include "field.html" with field=picked_form.set_due class="short-day" %}
+  {% include "field.html" with field=picked_form.move_days class="short" %}
+  <button data-testid="change-picked">Change</button>
+</form>
+{% endif %}
+
+<div id="list" data-address="{{ address }}" data-csrf="{{ csrf_token }}">
+{% if list.count %}
+<table class="rows tasks list">
+  <thead><tr>{% if can_pick %}<th class="pick"><input type="checkbox" id="pick-all" autocomplete="off" aria-label="Tick all on this page"></th>{% endif %}{% for column, link, arrow in headings %}<th{% if column.is_number %} class="num"{% endif %}>{% if link %}<a href="{{ link }}" title="Sort by this">{{ column.label }}</a>{% if arrow %} {{ arrow }}{% endif %}{% else %}{{ column.label }}{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for group in groups %}
+  {% if group.name %}<tr data-testid="group-row" class="group{% if group.link %} elsewhere{% endif %}"><th colspan="{{ width }}" scope="rowgroup"><span class="group-name">{{ group.name }}</span> <span class="hint"><b data-testid="group-count">{{ group.count }}</b> task{{ group.count|pluralize }}, <b data-testid="group-sum">{{ group.hours_text }}</b> hours{% if group.link %}, <a href="{{ group.link }}">page {{ group.page }}</a>{% endif %}</span></th></tr>{% endif %}
+  {% for task in group.rows %}{% include "tasks/list_row.html" %}{% endfor %}
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No tasks here that fit.</p>{% endif %}
+<div class="list-end">
+  <p>Total: <b data-testid="total-count">{{ list.count }}</b> task{{ list.count|pluralize }}, <b data-testid="total-sum">{{ list.hours_text }}</b> hours</p>
+  {% if list.pages > 1 %}<nav aria-label="Pages">{% if previous %}<a class="button quiet" data-testid="previous-page" href="{{ previous }}">Previous</a>{% endif %} <span>Page {{ list.number }} of {{ list.pages }}</span> {% if next %}<a class="button quiet" data-testid="next-page" href="{{ next }}">Next</a>{% endif %}</nav>{% endif %}
+  <a data-testid="csv" href="{{ csv }}" download>Save as CSV file</a>
+</div>
+</div>
+{{ setup|json_script:"list-names" }}
+{% endblock %}

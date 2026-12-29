@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Answer times · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="answer-report" %}{% endblock %}
+{% block content %}
+<h2 class="first">Reports of clients, kept in time</h2>
+{% if months %}
+<table class="rows short-table">
+  <thead><tr><th>Month</th><th class="num">Reports</th><th class="num">Answered in time</th><th class="num">Solved in time</th></tr></thead>
+  <tbody>{% for month in months %}
+  <tr data-testid="month-row" data-month="{{ month.name }}"><td class="day main">{{ month.name }}</td><td class="num" data-label-before="reports">{{ month.reports }}</td><td class="num" data-label-before="answered in time"><span data-testid="answered-in-time">{{ month.answered_text }}</span></td><td class="num" data-label-before="solved in time"><span data-testid="solved-in-time">{{ month.solved_text }}</span></td></tr>
+  {% endfor %}</tbody>
+</table>
+<p class="hint">A report belongs to the month in which it came. One that is still open counts as soon as its time is over. Without a time for its priority it doesn't count.{% if user.is_admin %} The times are set under <a href="{% url 'answer-times' %}">Answer times</a>.{% endif %}</p>
+{% else %}<p class="empty">Clients haven't reported anything in this project yet.</p>{% endif %}
+{% endblock %}

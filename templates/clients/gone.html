@@ -1,0 +1,5 @@
+{% extends "clients/base.html" %}
+{% block title %}This link doesn't work{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block head %}<h1>This link doesn't work</h1>{% endblock %}
+{% block content %}<p><a class="button" href="{% url 'login' %}">Sign in</a></p>{% endblock %}

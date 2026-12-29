@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Field {{ field.shown }}{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'fields' %}">Fields</a></p><h1>{{ field.shown }}</h1>{% endblock %}
+{% block content %}
+{% include "custom/field_form.html" with button="Save" %}
+{% if entries %}
+<section id="entries">
+  <h2>Entries</h2>
+  <p class="hint">A new name shows on all tasks that have the entry. One that you take out stays on those tasks, but can't be chosen any more.</p>
+  {% for form in entries %}
+  <div class="line" data-testid="entry-row">
+    <form method="post" action="{% url 'entry' field.pk form.entry.pk %}" novalidate autocomplete="off" class="grow">{% csrf_token %}{{ form.entry_name }}<button class="quiet" data-testid="save">Save</button></form>
+    <form method="post" action="{% url 'remove-entry' field.pk form.entry.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Take out {{ form.entry.name }}">Take out</button></form>
+  </div>
+  {% endfor %}
+  {% if taken_out %}<p class="hint">Taken out: {{ taken_out|join:", " }}. To use one again, add it under “More entries”.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

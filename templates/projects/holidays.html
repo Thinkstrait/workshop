@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Holidays{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Holidays</h1>{% endblock %}
+{% block content %}
+<p class="hint">On these days no project works. When you change the list, all tasks stay where they are, until somebody presses “plan again” on the timeline of a project.</p>
+<form method="post" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.day class="short-day" %}
+  {% include "field.html" with field=form.name class="wide" %}
+  <button data-testid="save">Add holiday</button>
+</form>
+{% if holidays %}
+<table class="rows">
+  <thead><tr><th>Day</th><th>Name</th><th></th></tr></thead>
+  <tbody>
+  {% for holiday in holidays %}
+  <tr data-testid="holiday-row">
+    <td class="day">{{ holiday.day|date:"Y-m-d, l" }}</td>
+    <td class="main">{{ holiday.name }}</td>
+    <td class="end"><form method="post" action="{% url 'remove-holiday' holiday.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ holiday.name }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No holidays yet.</p>{% endif %}
+{% endblock %}

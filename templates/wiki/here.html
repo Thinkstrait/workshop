@@ -1,0 +1,5 @@
+{% load wiki %}{% comment %}The pages and tasks where links stand. Needs: wiki, here; testid = the name of a row.{% endcomment %}
+{% if here.pages or here.tasks %}<ul class="plain">
+{% for one in here.pages %}<li{% if testid %} data-testid="{{ testid }}"{% endif %}><a href="{% page_url wiki one %}">{{ one }}</a></li>{% endfor %}
+{% for task in here.tasks %}<li{% if testid %} data-testid="{{ testid }}"{% endif %}><a href="{% url 'task' task.pk %}"{% if not task.is_open %} class="closed-task"{% endif %}>#{{ task.pk }} {{ task.title }}</a></li>{% endfor %}
+</ul>{% endif %}

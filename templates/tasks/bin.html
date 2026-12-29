@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Deleted tasks · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="tasks" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'project-tasks' project.key %}">Tasks</a></p>
+<h2 class="place">Deleted tasks</h2>
+<p class="hint">For 30 days a manager can bring them back, with their comments, files, history and dependencies. After that they are gone for good.</p>
+{% if tasks %}
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>Title</th><th>Deleted</th><th>Kept until</th><th></th></tr></thead>
+  <tbody>
+  {% for task in tasks %}
+  <tr data-testid="bin-row">
+    <td class="num">{{ task.number }}</td>
+    <td class="main">{{ task.title }}</td>
+    <td>{{ task.deleted_by.name }}, {{ task.deleted_at|date:"Y-m-d H:i" }}</td>
+    <td class="day" data-label-before="until">{{ task.until|date:"Y-m-d" }}</td>
+    <td class="end">{% if rights.manage %}<form method="post" action="{% url 'bring-back-task' project.key task.pk %}">{% csrf_token %}<button class="quiet" data-testid="bring-back" aria-label="Bring back {{ task.title }}">Bring back</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">The bin is empty.</p>{% endif %}
+{% endblock %}

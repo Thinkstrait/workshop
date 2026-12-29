@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Change cost · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="costs" %}{% endblock %}
+{% block content %}
+<h2>Change cost</h2>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}{{ form.version }}
+  <div class="inline">{% include "money/cost_fields.html" %}</div>
+  <p class="actions"><button data-testid="save">Save</button> <a href="{% url 'costs' project.key %}">Cancel</a></p>
+</form>
+{% endblock %}

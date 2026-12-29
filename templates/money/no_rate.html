@@ -1,0 +1,2 @@
+{% comment %}Needs: no_rate, the names of people.{% endcomment %}
+{% if no_rate %}<p class="notice given-back">No rate per hour is set for some hours of {{ no_rate|join:", " }}, so they count as 0.00 here. {% if user.is_admin %}<a href="{% url 'rates' %}">Set the rates</a>{% else %}The administrator can set it.{% endif %}</p>{% endif %}

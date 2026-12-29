@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ figures.name }}{% endblock %}
+{% block width %}broad{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<div class="heading"><h1>{{ figures.name }}, {{ day|date:"Y-m-d" }}</h1><div class="actions not-printed"><a class="button quiet" href="{{ figures.address }}">The table with the figures of now</a> <button type="button" class="quiet" id="print">Print</button></div></div>{% endblock %}
+{% block content %}{% include "tables/figures.html" %}{% endblock %}

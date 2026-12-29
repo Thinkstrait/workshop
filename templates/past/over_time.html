@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Over time · {{ project.name }}{% endblock %}
+{% block scripts %}<script src="{% static 'over-time.js' %}" defer></script>{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}{% include "projects/head.html" with here="over-time" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>Tasks at the end of each day</h2><button type="button" class="quiet not-printed" id="print">Print</button></div>
+{% include "past/period.html" %}
+{% if future %}<p class="hint">The days after today aren't known yet.</p>{% endif %}
+{% if chart %}
+<div class="card chart">
+  <p class="legend">{% for line in chart.lines %}<span><i class="{{ line.kind }}"></i>{{ line.name }}</span>{% endfor %} <span class="hint">“open” includes “in progress”</span></p>
+  <div class="plot" id="plot">
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Open tasks, those in progress and closed tasks by day. The table below has the same numbers." data-left="{{ chart.left }}" data-right="{{ chart.right }}" data-width="{{ chart.width }}">
+    {% for value, y, text_y in chart.grid %}<line class="{% if value %}grid-line{% else %}base-line{% endif %}" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ y }}" y2="{{ y }}"/><text x="{{ chart.left }}" dx="-8" y="{{ text_y }}" text-anchor="end">{{ value }}</text>{% endfor %}
+    {% for x, day in chart.days %}<text x="{{ x }}" y="{{ chart.days_y }}" text-anchor="middle">{{ day }}</text>{% endfor %}
+    <line class="cross" id="cross" y1="{{ chart.top }}" y2="{{ chart.bottom }}" x1="0" x2="0" visibility="hidden"/>
+    {% for line in chart.lines %}<polyline class="series {{ line.kind }}" points="{{ line.points }}"/>{% endfor %}
+    {% for line in chart.lines %}<circle class="series-end {{ line.kind }}" cx="{{ line.end_x }}" cy="{{ line.end_y }}" r="4.5"/>{% if line.named %}<text class="end-name" x="{{ line.end_x }}" dx="10" y="{{ line.end_y }}" dy="4">{{ line.name }} {{ line.value }}</text>{% endif %}{% endfor %}
+  </svg>
+  <div class="tip" id="tip" hidden></div>
+  </div>
+</div>
+<table class="rows short-table" id="days">
+  <thead><tr><th>Day</th><th class="num">Open</th><th class="num">of these in progress</th><th class="num">Closed</th></tr></thead>
+  <tbody>
+  {% for one in days %}<tr data-testid="day-row" data-day="{{ one.day|date:'Y-m-d' }}"><td class="day">{{ one.day|date:"Y-m-d" }}{% if one.day == today %} <span class="hint">until now</span>{% endif %}</td><td class="num" data-label="open"><span data-testid="open">{{ one.open }}</span></td><td class="num" data-label="in progress"><span data-testid="in-progress">{{ one.in_progress }}</span></td><td class="num" data-label="closed"><span data-testid="closed">{{ one.closed }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="hint">Every task counts from the day on which it was made or came into this project, until the day before it was deleted or moved to another one. Cancelled tasks are closed.</p>
+{% elif not reasons %}<p class="empty">These days are still to come.</p>{% endif %}
+{% endblock %}

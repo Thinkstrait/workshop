@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Workload{% endblock %}
+{% block width %}broad{% endblock %}
+{% block head %}<h1>Workload</h1>{% endblock %}
+{% block content %}
+<form method="get" action="{% url 'workload' %}" class="inline workload-filter" autocomplete="off">
+  {% include "field.html" with field=form.team %}
+  <button data-testid="find">Show</button>
+  <small>Planned hours of possible hours, for each week from Monday on. Planned is what is left of the open tasks, spread over their working days from today on; what is late is all on today. Possible are the weekly hours without holidays and absences.</small>
+</form>
+{% if rows %}
+<div class="wide-table">
+<table class="workload">
+  <thead><tr><th>Person</th>{% for week in weeks %}<th title="The week from {{ week|date:'Y-m-d' }}">{{ week|date:"j M" }}{% if forloop.first or week.month == 1 and week.day < 8 %} <span class="hint">{{ week.year }}</span>{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="person-row">
+    <th>{{ row.person.name }}{% if not row.known %} <span class="hint">no hours per week entered</span>{% endif %}</th>
+    {% for cell in row.cells %}
+    <td data-testid="cell" data-week="{{ cell.first|date:'Y-m-d' }}" class="{% if cell.over %}too-much{% elif not cell.planned_minutes %}empty-week{% endif %}">
+      <a data-testid="planned" href="{% url 'workload-week' row.person.pk cell.first|date:'Y-m-d' %}" title="{{ row.person.name }}, the week from {{ cell.first|date:'Y-m-d' }}: which tasks">{{ cell.planned }}</a>
+      <span class="of">of <span data-testid="possible">{{ cell.possible }}</span></span>
+      <b data-testid="percent">{{ cell.percent }}</b>
+      {% if cell.over %}<span class="late" data-testid="overload">too much</span>{% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="empty">There is nobody in this team who can sign in.</p>{% endif %}
+{% if unplanned %}
+<h2>Can't be planned</h2>
+<p class="hint">These open tasks need a first day, a last day and an estimate before they can be in the table.</p>
+<table class="rows">
+  <thead><tr><th>Person</th><th>Task</th><th>Missing</th></tr></thead>
+  <tbody>
+  {% for row in unplanned %}
+  <tr data-testid="unplanned-row">
+    <td>{{ row.task.assignee.name }}</td>
+    <td class="main">{% if row.hidden %}<span class="hint">other work</span>{% else %}<a href="{% url 'task' row.task.pk %}">{{ row.task.title }}</a> <span class="hint">({{ row.task.pk }}, {{ row.task.project.name }})</span>{% endif %}</td>
+    <td>{{ row.missing|join:", " }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

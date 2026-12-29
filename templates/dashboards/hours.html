@@ -1,0 +1,6 @@
+<table class="small-table">
+  <thead><tr><th>Week from</th><th></th><th class="num">Hours</th></tr></thead>
+  {% for monday, minutes, text in data.weeks %}<tr><td class="day">{{ monday|date:"Y-m-d" }}</td><td><progress max="{{ data.most }}" value="{{ minutes }}" aria-hidden="true"></progress></td><td class="num">{{ text }}</td></tr>
+  {% endfor %}
+  <tr class="whole"><td>Sum</td><td></td><td class="num" data-testid="hours-sum">{{ data.sum }}</td></tr>
+</table>

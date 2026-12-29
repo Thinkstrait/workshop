@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Timeline · {{ project.name }}{% endblock %}
+{% block width %}broad{% endblock %}
+{% block scripts %}<script src="{% static 'timeline.js' %}" defer></script>{% endblock %}
+{% block head %}{% include "projects/head.html" with here="timeline" %}{% endblock %}
+{% block content %}
+<div id="timeline-page">
+<div class="heading">
+  <p class="end">{% if line.end %}Ends on <b>{{ line.end|date:"Y-m-d" }}</b> as it is planned now. <span class="hint">{{ line.critical }} critical task{{ line.critical|pluralize }} decide{{ line.critical|pluralize:"s," }} about it.</span>{% else %}<span class="hint">No open task has days yet, so nobody can say when it ends.</span>{% endif %}</p>
+  <div class="actions">
+    {% include "tasks/timeline_zoom.html" %}
+    {% if rights.work %}<a class="button quiet" data-testid="plan-again" href="{% url 'plan-again' project.key %}">Plan again …</a>{% endif %}
+  </div>
+</div>
+<div id="timeline" class="timeline" data-testid="timeline" data-day-width="{{ chart.day_width }}" data-first="{{ chart.first|date:'Y-m-d' }}"{% if chart.shows_today %} data-today="{{ chart.today }}"{% endif %} data-csrf="{{ csrf_token }}" data-address="{% url 'timeline-move' project.key %}?zoom={{ chart.zoom }}"{% if rights.work %} data-movable{% endif %}>
+  <div class="tl-corner"><span>Task</span><span title="Its length in working days">Days</span><span title="So many working days it can slip without moving the end of the project">Slack</span></div>
+  {% include "tasks/timeline_head.html" %}
+  <div class="tl-names">
+  {% for bar in chart.bars %}
+    <div class="tl-row{% if bar.critical %} critical{% endif %}{% if bar.task.status.closed %} closed{% endif %}{% if bar.task.has_subtasks %} parent{% endif %}" data-testid="line-row" data-task="{{ bar.task.pk }}">
+      <span class="tl-title" style="padding-left:{{ bar.indent }}px"><a data-testid="open" href="{% url 'task' bar.task.pk %}" title="{{ bar.task.pk }} {{ bar.task.title }}{% if bar.under %} (in {{ bar.under.title }}){% endif %}">{{ bar.task.title }}</a></span>
+      <span>{{ bar.days|default_if_none:"–" }}</span>
+      <span data-testid="slack">{{ bar.slack|default_if_none:"–" }}</span>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="tl-pane"><div class="tl-canvas" style="width:{{ chart.width }}px;height:{{ chart.height }}px">
+    {% for x, width, name in chart.free %}<div class="tl-free{% if name %} holiday{% endif %}" style="left:{{ x }}px;width:{{ width }}px"{% if name %} title="{{ name }}"{% endif %}></div>{% endfor %}
+    {% if chart.shows_today %}<div class="tl-today" data-testid="today" style="left:{{ chart.today }}px" title="Today, {{ chart.now|date:'Y-m-d' }}"></div>{% endif %}
+    {% for bar in chart.bars %}
+    <div class="bar{% if bar.critical %} critical{% endif %}{% if bar.task.status.closed %} closed{% endif %}{% if bar.task.has_subtasks %} parent{% endif %}" data-testid="bar" data-task="{{ bar.task.pk }}" data-start="{{ bar.first|date:'Y-m-d' }}" data-end="{{ bar.last|date:'Y-m-d' }}" data-critical="{{ bar.critical|yesno:'true,false' }}" data-version="{{ bar.task.version }}" style="left:{{ bar.x }}px;top:{{ bar.y }}px;width:{{ bar.width }}px" title="{{ bar.task.title }}&#10;{{ bar.first|date:'Y-m-d' }} to {{ bar.last|date:'Y-m-d' }}{% if bar.days %}, {{ bar.days }} working day{{ bar.days|pluralize }}{% else %} (only one of its days is known){% endif %}&#10;{{ bar.task.status }}, {{ bar.percent }} %{% if bar.task.given_to %}, {{ bar.task.given_to }}{% endif %}" role="group" aria-label="{{ bar.task.title }}, {{ bar.first|date:'Y-m-d' }} to {{ bar.last|date:'Y-m-d' }}{% if bar.days %}, {{ bar.days }} working day{{ bar.days|pluralize }}{% else %} (only one of its days is known){% endif %}. {{ bar.task.status }}, {{ bar.percent }} %{% if bar.task.given_to %}, {{ bar.task.given_to }}{% endif %}"{% if rights.work %} tabindex="0" aria-describedby="how-to-move"{% endif %}>
+      <div class="tl-body"><div style="width:{{ bar.percent }}%"></div></div>
+      {% if rights.work and not bar.task.has_subtasks %}<div class="pull" data-testid="pull" role="group" tabindex="0" aria-label="The end of {{ bar.task.title }}, {{ bar.last|date:'Y-m-d' }}" aria-describedby="how-to-move"></div>{% endif %}
+    </div>
+    {% endfor %}
+    <svg width="{{ chart.width }}" height="{{ chart.height }}" aria-hidden="true">
+      <defs><marker id="arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs>
+      {% for link in line.drawn %}<path class="link {{ link.kind }}" data-testid="link" data-from="{{ link.first.pk }}" data-to="{{ link.second.pk }}" data-kind="{{ link.kind }}" d="{{ link.path }}" marker-end="url(#arrow)"/>
+      {% endfor %}
+    </svg>
+  </div></div>
+</div>
+{% if chart.bars %}
+<p class="tl-legend hint"><span><i class="critical"></i> critical: a day later, and the project ends later</span> <span><i></i> can slip</span> <span><i class="closed"></i> closed</span> <span><i class="free"></i> free day</span> <span><i class="today"></i> today</span> <span>darker: done</span>{% if rights.work %} <span id="how-to-move">Drag a bar to move the task, or its right end to change the length. With the keyboard: Shift with Left or Right for the bar, or the end, that has the focus.</span>{% endif %}</p>
+{% else %}<p class="empty">No task of this project has days yet.</p>{% endif %}
+
+{% if line.told %}
+<h2>Dependencies on tasks without a bar here</h2>
+<ul class="plain">{% for link in line.told %}<li data-testid="link" data-from="{{ link.first.pk }}" data-to="{{ link.second.pk }}" data-kind="{{ link.kind }}">{% if link.kind == "follows" %}{% include "tasks/timeline_task.html" with task=link.second %} follows {% include "tasks/timeline_task.html" with task=link.first %}{% else %}{% include "tasks/timeline_task.html" with task=link.first %} blocks {% include "tasks/timeline_task.html" with task=link.second %}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+
+<div class="columns">
+<section>
+  <h2>Tasks without dates{% if line.undated %} <span class="tag">{{ line.undated|length }}</span>{% endif %}</h2>
+  {% for task in line.undated %}
+  <div class="line{% if task.status.closed %} closed{% endif %}" data-testid="undated-row" data-task="{{ task.pk }}"><a data-testid="open" href="{% url 'task' task.pk %}">{{ task.title }}</a><span class="hint">{{ task.pk }}, {{ task.status }}{% if task.given_to %}, {{ task.given_to }}{% endif %}</span></div>
+  {% empty %}<p class="empty">None: every task has its days.</p>
+  {% endfor %}
+</section>
+<section id="plans">
+  <h2>Saved plans</h2>
+  {% for plan in plans %}
+  <div class="line" data-testid="plan-row"><span><b>{{ plan.name }}</b> <span class="hint">{{ plan.saved_at|date:"Y-m-d H:i" }}, {{ plan.saved_by.name }}</span></span><a class="button quiet" data-testid="compare" href="{% url 'compare-plan' project.key plan.pk %}" aria-label="Compare {{ plan.name }} with now">Compare with now</a></div>
+  {% empty %}<p class="empty">None yet. Save one when the work starts, to see later what has slipped.</p>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'plans' project.key %}" novalidate autocomplete="off" class="inline">
+    {% csrf_token %}
+    {% include "field.html" with field=form.plan_name class="wide" %}
+    <button data-testid="save-plan">Save plan</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+</div>
+{% endblock %}

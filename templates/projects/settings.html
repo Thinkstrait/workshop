@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="settings" %}{% endblock %}
+{% block content %}
+<form method="post" novalidate autocomplete="off" class="card medium">
+  {% csrf_token %}{{ form.version }}{{ form.types_shown }}{{ form.days_shown }}{{ form.template_shown }}
+  <fieldset class="plain"{% if rights.archived %} disabled{% endif %}>
+  {% include "field.html" with field=form.name %}
+  {% include "projects/fields.html" %}
+  {% if form.template %}{% include "check.html" with field=form.template %}{% endif %}
+  {% include "checks.html" with field=form.use_type %}
+  {% include "checks.html" with field=form.works_on %}
+  <h2>Invoices</h2>
+  <div class="grid">
+    {% include "field.html" with field=form.surcharge %}
+    {% include "field.html" with field=form.tax %}
+  </div>
+  {% include "field.html" with field=form.client_address %}
+  {% if rights.manage %}<div class="actions"><button data-testid="save">Save</button> <a href="{% url 'project' project.key %}">Cancel</a></div>{% endif %}
+  </fieldset>
+</form>
+{% if rights.manage and not project.is_template %}
+<form method="post" action="{% url 'put-in-archive' project.key %}" class="medium after" data-confirm="Put {{ project }} in the archive? Everybody can still read it, but nobody can change anything in it any more. Only the administrator can bring it back.">
+  {% csrf_token %}
+  <h2>Finished?</h2>
+  <p class="hint">In the archive the project can be read, but not changed, and it is gone from the choice lists and from “my tasks”. Clocks that are running in it are stopped.</p>
+  <div class="actions"><button class="quiet" data-testid="archive">Put in the archive</button></div>
+</form>
+{% endif %}
+{% endblock %}

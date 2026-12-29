@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}What's going on{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% if project %}{% include "projects/head.html" with here="activity" %}{% else %}<h1>What's going on</h1>{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="card inline" novalidate>
+  {% include "field.html" with field=form.filter_person %}
+  {% include "field.html" with field=form.filter_kind %}
+  <button data-testid="find">Find</button>
+</form>
+{% for day, rows in days %}
+<section class="going-on">
+  <h2>{{ day|date:"l, Y-m-d" }}</h2>
+  {% for row in rows %}
+  <article data-testid="activity-row">
+    <time>{{ row.at|date:"H:i" }}</time>
+    <div>
+      <p><b>{{ row.who }}</b> <span class="tag">{{ row.kind }}</span> {{ row.what }}: <a data-testid="open" href="{{ row.address }}">{{ row.title }}</a>{% if not project %} {% if row.project %}<a class="key" href="{% url 'project' row.project.key %}" title="{{ row.project.name }}">{{ row.project.key }}</a>{% else %}<span class="key">Wiki of the firm</span>{% endif %}{% endif %}</p>
+      {% for line in row.details %}<p class="hint">{{ line }}</p>{% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% empty %}<p class="empty">{% if filtered %}Nothing fits this filter.{% else %}Nothing has happened yet.{% endif %}</p>
+{% endfor %}
+{% if newer or older %}
+<div class="list-end"><span></span><nav aria-label="Pages">
+  {% if newer %}<a class="button quiet" data-testid="previous-page" href="?{{ query }}page={{ newer }}">‹ Newer</a>{% endif %}
+  {% if older %}<a class="button quiet" data-testid="next-page" href="?{{ query }}page={{ older }}">Older ›</a>{% endif %}
+</nav></div>
+{% endif %}
+{% endblock %}

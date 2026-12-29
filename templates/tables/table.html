@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Table{% endblock %}
+{% block width %}broad{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<div class="heading"><h1>Table</h1><button type="button" class="quiet not-printed" id="print">Print</button></div>{% endblock %}
+{% block content %}
+{% if table.missing and not figures %}<p class="hint">Something was left out here: a filter asks for a field that doesn't exist or that you can't see.</p>{% endif %}
+{% for hint in hints %}<p class="hint not-printed">{{ hint }}</p>{% endfor %}
+<div class="card setup not-printed">
+<form method="get" action="{% url 'table' %}" novalidate autocomplete="off" id="table-form">
+  <div class="inline">
+    {% include "field.html" with field=form.rows %}
+    {% include "field.html" with field=form.across %}
+    {% include "field.html" with field=form.cell_shows %}
+    {% include "field.html" with field=form.for_project %}
+  </div>
+  <h2>Only these tasks</h2>
+  <div class="inline">
+    {% include "tasks/simple_filters.html" with form=filters %}
+  </div>
+  {% include "tasks/filters.html" with form=filters %}
+  <button data-testid="show">Show</button>
+</form>
+<form method="post" action="{% url 'save-table' %}" novalidate autocomplete="off" class="inline save-view" id="save-table-form">
+  {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+  {% include "field.html" with field=name_form.table_name class="wide" %}
+  <button class="quiet" data-testid="save-table">Save table</button>
+</form>
+</div>
+{% if figures %}
+{% include "tables/figures.html" %}
+<p class="not-printed"><a data-testid="csv" href="{{ csv }}" download>Save as CSV file</a> <span class="hint">· A click on a number shows its tasks.</span></p>
+{% endif %}
+<section class="not-printed">
+<h2>Saved tables</h2>
+{% for one, link, sending in saved %}
+<article class="card saved-table" data-testid="table-row">
+  <div class="heading"><h3><a data-testid="show" href="{{ link }}">{{ one.name }}</a>{% if one.project %} <span class="key">{{ one.project.key }}</span>{% endif %}</h3>
+    <form method="post" action="{% url 'delete-table' one.pk %}" data-confirm="Delete the table “{{ one.name }}”?{% if one.send_on %} It isn't sent any more then.{% endif %}">{% csrf_token %}<button class="quiet" data-testid="delete" aria-label="Delete the table {{ one.name }}">Delete</button></form></div>
+  <form method="post" action="{% url 'save-sending' one.pk %}" novalidate autocomplete="off" class="inline">
+    {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+    {% include "field.html" with field=sending.send_to class="wide" %}
+    {% include "field.html" with field=sending.send_on %}
+    <button class="quiet" data-testid="save-sending">Save</button>
+  </form>
+</article>
+{% empty %}<p class="empty">You haven't saved a table yet.</p>
+{% endfor %}
+{% if saved %}<p class="hint">Names with commas in between. Several days can be chosen (with Ctrl or ⌘). On these days the table comes into the inbox, with the figures of that day; everybody only gets what they can see themselves. To stop it, take out the names and the days.</p>{% endif %}
+</section>
+{{ setup|json_script:"list-names" }}
+{% endblock %}

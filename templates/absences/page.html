@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block head %}<h1>{% block name %}{% endblock %}</h1>
+<nav class="tabs" aria-label="Absences">
+  <a href="{% url 'absences' %}"{% if here == "absences" %} aria-current="page"{% endif %}>My absences</a>
+  <a href="{% url 'away' %}"{% if here == "away" %} aria-current="page"{% endif %}>Who is away</a>
+  {% if judges %}<a href="{% url 'absence-requests' %}"{% if here == "requests" %} aria-current="page"{% endif %}>To approve</a>{% endif %}
+</nav>{% endblock %}

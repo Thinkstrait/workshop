@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Screens{% endblock %}
+{% block head %}<h1>Screens</h1>{% endblock %}
+{% block content %}
+<p class="hint">An address that shows one of your tables, boards or dashboards to everybody who knows it, without signing in: for a screen in the hall, or in a frame on another website. It refreshes itself every minute. Whoever looks at it sees what you see there at that moment, but can't do anything.</p>
+<form method="post" class="card" novalidate autocomplete="off" action="{% url 'screens' %}">
+  {% csrf_token %}
+  {% if form.found %}
+  {% include "field.html" with field=form.what %}
+  <button data-testid="add-screen">Make an address</button>
+  {% else %}<p class="first">You have nothing to show yet. Save a <a href="{% url 'table' %}">table</a>, put blocks on your <a href="{% url 'dashboard' %}">dashboard</a>, or make a board in one of your projects.</p>{% endif %}
+</form>
+{% if screens %}
+<table class="rows">
+  <thead><tr><th>Shows</th><th>Address</th><th></th></tr></thead>
+  <tbody>
+  {% for screen in screens %}
+  <tr data-testid="screen-row">
+    <td class="main">{{ screen.name }} <span class="hint">{{ screen.kind }}{% if screen.board %} of {{ screen.board.project.key }}{% endif %}</span></td>
+    <td><a class="address" data-testid="screen-link" href="{{ screen.address }}">{{ screen.address }}</a></td>
+    <td><form method="post" action="{% url 'withdraw-screen' screen.pk %}">{% csrf_token %}<button class="quiet" data-testid="withdraw" aria-label="Withdraw the address of {{ screen.name }}">Withdraw</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="hint">There are no screens.</p>{% endif %}
+{% endblock %}

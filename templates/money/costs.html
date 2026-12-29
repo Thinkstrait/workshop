@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Costs · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="costs" %}{% endblock %}
+{% block content %}
+<p class="hint">Material, machines and outside firms. What the hours cost is calculated from the rates and stands on the page of each task. Only managers see this page.</p>
+{% if rights.manage %}<form method="post" action="{% url 'costs' project.key %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "money/cost_fields.html" %}
+  <button data-testid="save">Add cost</button>
+</form>{% endif %}
+{% if costs %}
+<table class="rows">
+  <thead><tr><th>Day</th><th>Text</th><th>Kind</th><th class="num">Amount</th><th class="num">Price (€)</th><th class="num">Sum (€)</th><th></th></tr></thead>
+  <tbody>
+  {% for cost in costs %}
+  <tr data-testid="cost-row">
+    <td class="day">{{ cost.day|date:"Y-m-d" }}</td>
+    <td class="main">{{ cost.text }}{% if cost.task %}<div class="hint">for <a href="{% url 'task' cost.task_id %}">{{ cost.task_id }} {{ cost.task.title }}</a></div>{% endif %}</td>
+    <td>{{ cost.kind }}</td>
+    <td class="num">{{ cost.amount_text }}</td>
+    <td class="num" data-label="each">{{ cost.price_text }}</td>
+    <td class="num" data-label="€"><span data-testid="sum">{{ cost.sum }}</span></td>
+    <td class="end">{% if cost.line %}<span class="tag">on invoice <a href="{% url 'invoice' cost.line.invoice.number %}">{{ cost.line.invoice }}</a></span>{% elif rights.manage %}<div class="actions">
+      <a class="button quiet" data-testid="edit" href="{% url 'edit-cost' project.key cost.pk %}" aria-label="Edit {{ cost.text }}">Edit</a>
+      <form method="post" action="{% url 'delete-cost' project.key cost.pk %}" data-confirm="Delete “{{ cost.text }}” for {{ cost.sum }} €?">{% csrf_token %}<button class="quiet" data-testid="delete" aria-label="Delete {{ cost.text }}">Delete</button></form>
+    </div>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<dl class="amounts"><div><dt>Altogether (€)</dt><dd>{{ sum }}</dd></div></dl>
+{% else %}<p class="empty">No costs yet.</p>{% endif %}
+{% endblock %}

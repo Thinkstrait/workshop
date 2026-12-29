@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Answer times{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Answer times</h1>{% endblock %}
+{% block content %}
+<p class="hint">Within how many working hours a report of a client gets its first answer, and is solved. Working hours are Monday to Friday 8 to 17, without holidays, so 9 hours are one day. While the task is waiting, the clock for the solution stands still. How well it goes is on the page “Answer times” of each project.</p>
+<form method="post" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.priority %}
+  {% include "field.html" with field=form.first_answer class="short-day" %}
+  {% include "field.html" with field=form.solution class="short-day" %}
+  <button data-testid="save">Save</button>
+  <small>For one priority after the other. What is empty has no time.</small>
+</form>
+<table class="rows">
+  <thead><tr><th>Priority</th><th class="num">First answer</th><th class="num">Solution</th></tr></thead>
+  <tbody>{% for priority, answer, solution in rows %}
+  <tr data-testid="time-row" data-priority="{{ priority.value }}"><td class="main">{{ priority.label }}</td><td class="num" data-label-before="first answer">{{ answer }}</td><td class="num" data-label-before="solution">{{ solution }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}

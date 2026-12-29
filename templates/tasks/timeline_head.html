@@ -1,0 +1,5 @@
+{% comment %}The months and days above the bars. Needs: chart.{% endcomment %}
+<div class="tl-head"><div style="width:{{ chart.width }}px">
+  <div>{% for x, width, text in chart.upper %}<span style="left:{{ x }}px;width:{{ width }}px"><b>{{ text }}</b></span>{% endfor %}</div>
+  <div>{% for x, width, text in chart.lower %}<span style="left:{{ x }}px;width:{{ width }}px">{{ text }}</span>{% endfor %}</div>
+</div></div>

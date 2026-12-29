@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}{{ page }}{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% wiki_url wiki 'wiki' %}">Wiki</a>{% for above in way_up %} / <a href="{% page_url wiki above %}">{{ above }}</a>{% endfor %}</p>
+<div class="heading">
+  <h2 class="place" data-testid="page-title">{{ page }}</h2>
+  <div class="actions">
+    {% if may_change %}<a class="button" data-testid="edit" href="{% wiki_url wiki 'wiki-edit' page.pk %}">Edit</a>{% endif %}
+    <a class="button quiet" data-testid="versions" href="{% wiki_url wiki 'wiki-versions' page.pk %}">Versions</a>
+    <a class="button quiet" data-testid="book" href="{% wiki_url wiki 'wiki-book' page.pk %}">As a book</a>
+    {% if wiki.may_manage %}<form method="post" action="{% wiki_url wiki 'wiki-delete' page.pk %}" data-confirm="Delete the page “{{ page }}” with all its versions and files? This can't be undone.">{% csrf_token %}<button class="quiet" data-testid="delete-page">Delete</button></form>{% endif %}
+  </div>
+</div>
+{% if contents %}
+<nav class="card contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <ul>{% for heading in contents %}<li class="deep-{{ heading.depth }}"><a data-testid="contents-link" href="#{{ heading.id }}">{{ heading.text }}</a></li>{% endfor %}</ul>
+</nav>
+{% endif %}
+<article class="card formatted" data-testid="page-text">{{ html }}</article>
+<div class="page-end">
+  <p class="hint">Version {{ newest.number }}, saved by {{ newest.user.name }} on {{ newest.at|date:"Y-m-d H:i" }}</p>
+  <p class="tick" data-csrf="{{ csrf_token }}"><input type="checkbox" id="protected" data-testid="protected" data-url="{% wiki_url wiki 'wiki-protect' page.pk %}" autocomplete="off"{% if page.protected %} checked{% endif %}{% if not wiki.may_manage %} disabled{% endif %}> <label for="protected">Protected: only {% if project %}managers{% else %}the administrator{% endif %} can change it</label></p>
+</div>
+
+<div class="columns">
+<section id="links">
+  <h2>What links here</h2>
+  {% include "wiki/here.html" with testid="link-here-row" %}
+  {% if not here.pages and not here.tasks %}<p class="empty">No other page{% if project %} and no task{% endif %} links here.</p>{% endif %}
+  {% if under or wiki.may_write %}
+  <h2>Under this page</h2>
+  {% if under %}<ul class="plain">{% for child in under %}<li><a href="{% page_url wiki child %}">{{ child }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if wiki.may_write %}<p><a href="{% new_page_url wiki '' page.title %}">New page under this one</a></p>{% endif %}
+  {% endif %}
+  {% if put_in %}
+  <h2>Put into this page</h2>
+  <ul class="plain">{% for one in put_in %}<li><a href="{% page_url wiki one %}">{{ one }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section id="files">
+  <h2>Files</h2>
+  {% for file in files %}
+  <div class="line" data-testid="file-row">
+    <span><a href="{% wiki_url wiki 'wiki-file' page.pk file.pk %}">{{ file.name }}</a> <span class="hint">{{ file.size|filesizeformat }}, {{ file.added_by.name }}, {{ file.added_at|date:"Y-m-d H:i" }}</span>{% if may_change %}<br><code class="hint">{% if file.picture_type %}!{% endif %}[]({{ file.name }})</code>{% endif %}</span>
+    {% if may_change %}<form method="post" action="{% wiki_url wiki 'wiki-remove-file' page.pk file.pk %}" data-confirm="Remove the file “{{ file.name }}” from this page? This can't be undone.">{% csrf_token %}<button class="quiet" data-testid="remove-file" aria-label="Remove {{ file.name }}">Remove</button></form>{% endif %}
+  </div>
+  {% empty %}<p class="empty">No files yet.</p>
+  {% endfor %}
+  {% if may_change %}
+  <form method="post" action="{% wiki_url wiki 'wiki-add-file' page.pk %}" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "field.html" with field=file_form.file %}
+    <div class="actions"><button data-testid="add-file">Add file</button></div>
+    <p class="hint">A picture is shown in the text with its name, like <code>![](kiln.png)</code>.</p>
+  </form>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% comment %}A table with its sums. Needs: figures, from tables.table.Table.figures.{% endcomment %}
+{% if figures.missing %}<p class="hint">Something was left out here: a filter needs a field that doesn't exist or that isn't shown to everybody.</p>{% endif %}
+<p class="table-title"><b>{{ figures.title }}</b> <span class="hint">{{ figures.about }}, as of {{ figures.at }}</span></p>
+{% if figures.rows %}
+<div class="wide-table">
+<table class="report">
+  <thead><tr><th>{{ figures.corner }}</th>{% for column in figures.columns %}<th scope="col">{{ column.text }}</th>{% endfor %}<th scope="col">Sum</th></tr></thead>
+  <tbody>
+  {% for row in figures.rows %}
+  <tr><th scope="row">{{ row.text }}</th>{% for cell in row.cells %}<td data-testid="sum-cell" data-row="{{ row.name }}" data-across="{{ cell.across }}"{% if cell.empty %} class="none"{% endif %}>{% if cell.link %}<a href="{{ cell.link }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}<td class="sum" data-testid="sum-row" data-row="{{ row.name }}">{{ row.sum }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row">Sum</th>{% for column in figures.columns %}<td class="sum" data-testid="sum-across" data-across="{{ column.name }}">{{ column.sum }}</td>{% endfor %}<td class="sum" data-testid="sum-all">{{ figures.sum }}</td></tr></tfoot>
+</table>
+</div>
+{% else %}<p class="empty">There are no tasks that fit. Sum: <span data-testid="sum-all">{{ figures.sum }}</span></p>{% endif %}

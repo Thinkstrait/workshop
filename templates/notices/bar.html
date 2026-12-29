@@ -1,0 +1,8 @@
+<div class="notices not-printed">
+{% for notice in notices %}
+<div class="to-all" data-testid="notice">
+  <div class="text">{% if notice.project %}<span class="key">{{ notice.project.key }}</span> {% endif %}{{ notice.text }}</div>
+  <form method="post" action="{% url 'seen-notice' notice.pk %}" data-in-place>{% csrf_token %}<input type="hidden" name="next" value="{{ here_again }}"><button class="quiet" data-testid="seen">I have read it</button></form>
+</div>
+{% endfor %}
+</div>

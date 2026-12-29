@@ -1,0 +1,8 @@
+{% for row in data.rows %}
+<h3>{{ row.stretch.name }}{% if not box.block.project %} <a class="key" href="{% url 'stretch-board' row.stretch.project.key %}">{{ row.stretch.project.key }}</a>{% endif %}</h3>
+<p class="hint">{{ row.stretch.days_text }}, {% if row.days_left > 0 %}{{ row.days_left }} day{{ row.days_left|pluralize }} left{% else %}its last day is over{% endif %}</p>
+<table class="small-table">
+  <tr><th scope="row">Points finished</th><td><progress max="{{ row.points|default:1 }}" value="{{ row.points_done }}" aria-hidden="true"></progress></td><td class="num">{{ row.points_done }} of {{ row.points }}</td></tr>
+  <tr><th scope="row">Tasks finished</th><td><progress max="{{ row.tasks|default:1 }}" value="{{ row.tasks_done }}" aria-hidden="true"></progress></td><td class="num">{{ row.tasks_done }} of {{ row.tasks }}</td></tr>
+</table>
+{% empty %}<p class="empty">No stretch is running.</p>{% endfor %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="members" %}{% endblock %}
+{% block content %}
+{% if rights.manage %}
+<form method="post" novalidate class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.email class="wide" %}
+  {% include "field.html" with field=form.role %}
+  <button data-testid="save">Save</button>
+  <small>A manager can do everything here, a worker makes and changes tasks, a reader only looks. To change a role, enter the person again with the new one.</small>
+  <datalist id="people">{% for person in people %}<option value="{{ person.email }}">{{ person.name }}</option>{% endfor %}</datalist>
+</form>
+{% endif %}
+{% if memberships %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>E-mail</th><th>Role</th>{% if rights.manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for membership in memberships %}
+  <tr data-testid="member-row">
+    <td class="main">{{ membership.user.name }}{% if membership.user.locked %} <span class="tag">locked</span>{% endif %}</td>
+    <td>{{ membership.user.shown_email }}</td>
+    <td>{{ membership.role }}</td>
+    {% if rights.manage %}<td class="end"><form method="post" action="{% url 'remove-member' project.key membership.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ membership.user.name }}">Remove</button></form></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% elif not team_roles %}<p class="empty">Nobody is a member yet.</p>{% endif %}
+{% if team_roles or rights.manage and any_teams %}
+<h2>Teams</h2>
+<p class="hint">Everybody in a team has its role here, new people too, until they leave the team. Whoever has a role of their own as well has the higher one.</p>
+{% if team_roles %}
+<table class="rows">
+  <thead><tr><th>Team</th><th>People</th><th>Role</th>{% if rights.manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for one in team_roles %}
+  <tr data-testid="team-row">
+    <td class="main">{{ one.team.name }}</td>
+    <td>{% for person in one.team.people.all %}{{ person.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ one.role }}</td>
+    {% if rights.manage %}<td class="end"><form method="post" action="{% url 'remove-team' project.key one.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the team {{ one.team.name }}">Remove</button></form></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if rights.manage and any_teams %}
+<form method="post" action="{% url 'add-team' project.key %}" novalidate class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=team_form.team class="wide" %}
+  {% include "field.html" with field=team_form.team_role %}
+  <button data-testid="add-team">Add team</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

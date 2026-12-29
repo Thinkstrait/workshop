@@ -1,0 +1,11 @@
+{% extends "clients/base.html" %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block head %}<h1>{{ report.title }}</h1>{% endblock %}
+{% block content %}
+<div class="card address{% if is_new %} coming{% endif %}">
+  <p class="first">{% if is_new %}Thank you, we have got your report. {% endif %}Keep this link: only with it you can come back, see how far it is, and answer.</p>
+  <p class="first"><a data-testid="report-link" href="{{ link }}">{{ link }}</a></p>
+</div>
+{% url 'answer-guest-report' report.secret as answer_to %}
+{% include "clients/conversation.html" with secret=report.secret %}
+{% endblock %}

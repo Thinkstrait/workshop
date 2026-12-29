@@ -1,0 +1,11 @@
+{% for entry in row.entries %}
+<div class="line" id="entry-{{ entry.pk }}" data-testid="entry-row">
+  <span class="text"><span class="tag">{{ entry.kind }}</span> {% if entry.kind == "decision" %}<b data-testid="decision-number">{{ entry.label }}</b> {% endif %}{{ entry.text }}{% if entry.replaces %} <span class="hint">replaces {{ entry.replaces.label }}</span>{% endif %}{% if entry.replaced_by %} <span class="danger">replaced by {{ entry.replaced_by.label }}</span>{% endif %}{% if entry.kind == "to do" %} <span class="hint">{{ entry.person_name }}, until {{ entry.due|date:"Y-m-d" }}</span>{% endif %}</span>
+  <span class="end-of-line">
+    {% if entry.task %}<a data-testid="task" href="{% url 'task' entry.task_id %}">Task {{ entry.task_id }}</a> <span class="status s-{{ entry.task.status.name|slugify }}{% if entry.task.status.closed %} closed{% endif %}">{{ entry.task.status }}</span>
+    {% elif entry.kind == "to do" and rights.work %}<button class="quiet" form="task-of-{{ entry.pk }}" data-testid="make-task">Make a task</button>{% endif %}
+    {% if writable %}<a class="button quiet" data-testid="edit-entry" href="{% url 'edit-entry' meeting.pk entry.pk %}" aria-label="Correct {{ entry.text|truncatechars:40 }}">Edit</a>
+    {% if not entry.task_id and not entry.replaced_by %}<button class="quiet" form="without-{{ entry.pk }}" data-testid="remove-entry" aria-label="Take out {{ entry.text|truncatechars:40 }}">Remove</button>{% endif %}{% endif %}
+  </span>
+</div>
+{% endfor %}

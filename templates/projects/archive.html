@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Archive{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'projects' %}">Projects</a></p>
+<h1>Archive</h1>
+{% endblock %}
+{% block content %}
+<p class="hint">Finished projects. They can be read, but nothing in them can be changed. A manager puts a project here in its settings{% if not user.is_admin %}, and the administrator can bring it back{% endif %}.</p>
+<div class="list">
+{% for depth, project in tree %}
+<div class="project-row{% if depth %} inside depth-{% if depth > 6 %}6{% else %}{{ depth }}{% endif %}{% endif %}" data-testid="project-row">
+  <span class="key">{{ project.key }}</span>
+  <a data-testid="open" href="{% url 'project' project.key %}">{{ project.name }}</a>
+  <span class="hint">since {{ project.archived_at|date:"Y-m-d" }}, by {{ project.archived_by.name }}</span>
+  {% if user.is_admin %}<form method="post" action="{% url 'bring-back-project' project.key %}" class="beside">{% csrf_token %}<button class="quiet" data-testid="bring-back" aria-label="Bring back {{ project.name }}">Bring back</button></form>{% endif %}
+</div>
+{% empty %}
+  <p class="empty">Nothing is in the archive{% if not user.is_admin %} that you can see{% endif %}.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% if data.rows %}<div class="wide-table"><table class="small-table">
+  <thead><tr>{% for column in data.columns %}<th{% if column.is_number %} class="num"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
+  {% for row, cells in data.rows %}<tr data-testid="task-row">{% for column, text in cells %}<td class="{% if column.is_number %}num{% elif column.kind == 'day' %}day{% endif %}">{% if column.name == "title" %}<a data-testid="open" href="{% url 'task' row.pk %}">{{ text }}</a>{% else %}{{ text }}{% if column.name == "percent" %} %{% endif %}{% endif %}</td>{% endfor %}</tr>
+  {% endfor %}
+</table></div>{% endif %}
+<p class="hint"><b data-testid="count">{{ data.count }}</b> task{{ data.count|pluralize }}, {{ data.hours }} hours{% if data.count > data.rows|length %}, the first {{ data.rows|length }} are shown{% endif %}</p>

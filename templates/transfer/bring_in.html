@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Bring in{% endblock %}
+{% block head %}<h1>Bring in a project</h1>{% endblock %}
+{% block content %}
+<form method="post" class="card" enctype="multipart/form-data" novalidate autocomplete="off" action="{% url 'bring-in' %}">
+  {% csrf_token %}
+  {% include "field.html" with field=form.file %}
+  {% include "field.html" with field=form.key %}
+  {% include "field.html" with field=form.name %}
+  <button data-testid="upload">Bring in</button>
+  <p class="hint">It becomes a new project. Its tasks and documents get new numbers, and links between them, also like #12 in texts, lead to the new ones. People are found by their e-mail; whoever has no account here becomes a name without one. Types, statuses and fields that don't exist here yet are made.</p>
+</form>
+{% endblock %}

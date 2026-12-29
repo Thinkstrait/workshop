@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="project" %}{% endblock %}
+{% block content %}
+<p class="hint">
+  {% if project.public %}Public: everybody who is signed in can see it.{% else %}Private: only its members can see it.{% endif %}
+  {% if parent %}Belongs to <a href="{% url 'project' parent.key %}">{{ parent.name }}</a>.{% endif %}
+  {% if rights.role %}You are a {{ rights.role }} here.{% endif %}
+</p>
+{% if project.description %}<div class="text card" data-testid="description">{{ project.description }}</div>{% endif %}
+<p><a href="{% url 'project-tasks' project.key %}">{{ open_tasks }} open task{{ open_tasks|pluralize }}</a></p>
+{% if children %}
+<h2>Inside this project</h2>
+<div class="list">{% for project in children %}{% include "projects/row.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

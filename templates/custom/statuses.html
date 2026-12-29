@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Statuses{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Statuses</h1>{% endblock %}
+{% block content %}
+<p class="hint">People see them in this order. Which step from one to another is possible is decided under <a href="{% url 'steps' %}">Steps</a>. The five from the start always stay as they are, except for their German name.</p>
+<table class="rows">
+  <thead><tr><th>Name</th><th>Counts as</th><th></th></tr></thead>
+  <tbody>
+  {% for status in statuses %}
+  <tr data-testid="status-row">
+    <td class="main">{{ status.name }}</td>
+    <td>{% if status.closed %}closed{% else %}open{% if status.waiting %}, waiting{% endif %}{% endif %}</td>
+    <td class="end"><div class="actions">
+      {% if not status.from_start %}<a class="button quiet" data-testid="edit" href="{% url 'status' status.pk %}" aria-label="Edit {{ status.name }}">Edit</a>{% else %}<a class="button quiet" data-testid="edit-german-name" href="{% url 'german-status' status.pk %}" aria-label="German name of {{ status.name }}">German name</a>{% endif %}
+      <form method="post" action="{% url 'status-up' status.pk %}">{% csrf_token %}<button class="quiet" data-testid="up" aria-label="Move {{ status.name }} up"{% if forloop.first %} disabled{% endif %}>Up</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>New status</h2>
+{% include "custom/status_form.html" with button="Add status" status=None %}
+{% endblock %}

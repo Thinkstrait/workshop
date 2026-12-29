@@ -1,0 +1,7 @@
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name %}
+  {% include "field.html" with field=form.german_name %}
+  {% include "field.html" with field=form.text %}
+  <div class="actions"><button data-testid="save">{{ button }}</button>{% if type %} <a href="{% url 'types' %}">Cancel</a>{% endif %}</div>
+</form>

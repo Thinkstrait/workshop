@@ -1,0 +1,27 @@
+{% extends "hours/page.html" %}
+{% block title %}Hours{% endblock %}
+{% block width %}broad{% endblock %}
+{% block name %}Hours{% endblock %}
+{% block content %}
+<form method="get" action="{% url 'hours' %}" novalidate autocomplete="off" class="card inline">
+  {% for field in form %}{% if field.name == "from" or field.name == "to" %}{% include "field.html" with class="short-day" %}{% else %}{% include "field.html" with class="" %}{% endif %}{% endfor %}
+  <button data-testid="show">Show</button>
+  <small>{% if user.is_admin %}The hours of everybody.{% elif manages %}Your own hours, and those of everybody in the projects that you manage.{% else %}Your own hours.{% endif %} Without a day, the period has no limit there.</small>
+</form>
+{% if report %}
+{% if report.rows %}
+<div class="wide-table">
+<table class="report">
+  <thead><tr><th>{{ report.corner }}</th>{% for column in report.columns %}<th scope="col">{{ column.text }}</th>{% endfor %}<th scope="col">Sum</th></tr></thead>
+  <tbody>
+  {% for row, cells in report.rows %}
+  <tr><th scope="row">{{ row.text }}</th>{% for column, minutes, text in cells %}<td data-testid="sum-cell" data-row="{{ row.name }}" data-across="{{ column.name }}"{% if not minutes %} class="none"{% endif %}>{{ text }}</td>{% endfor %}<td class="sum" data-testid="sum-row" data-row="{{ row.name }}">{{ row.sum_text }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row">Sum</th>{% for column in report.columns %}<td class="sum" data-testid="sum-across" data-across="{{ column.name }}">{{ column.sum_text }}</td>{% endfor %}<td class="sum" data-testid="sum-all">{{ report.sum_text }}</td></tr></tfoot>
+</table>
+</div>
+{% else %}<p class="empty">There are no hours in this period.</p>{% endif %}
+<p><a data-testid="csv" href="{{ report.csv }}" download>Save as CSV file</a></p>
+{% endif %}
+{% endblock %}

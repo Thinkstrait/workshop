@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Find a document · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="documents" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'documents' project.key %}">Documents</a></p>
+<form method="get" novalidate class="card inline">
+  {% include "field.html" with field=form.search class="wide" %}
+  <button data-testid="find">Find</button>
+  <small>Looks in the titles, descriptions and names of the files, and also inside text files (.txt, .md, .csv).{% if rights.reads_work %} Of each document only the newest version counts.{% endif %}</small>
+</form>
+{% if documents %}{% include "documents/rows.html" with show_way=True %}
+{% elif text %}<p class="empty">Nothing found for “{{ text }}”.</p>{% endif %}
+{% endblock %}

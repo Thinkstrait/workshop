@@ -1,0 +1,15 @@
+{% comment %}What the system adds. Needs: report, rights.{% endcomment %}
+<dl class="sums figures">
+  <div><dt>Progress</dt><dd data-testid="progress">{{ report.progress }} %</dd></div>
+  <div><dt>Open tasks</dt><dd data-testid="open-tasks">{{ report.open_tasks }}</dd></div>
+  <div><dt>Late tasks</dt><dd data-testid="late-tasks">{{ report.late_tasks }}</dd></div>
+  <div><dt>Finished tasks</dt><dd data-testid="finished-tasks">{{ report.finished_tasks }}</dd></div>
+  <div><dt>Hours used</dt><dd data-testid="hours-used">{{ report.hours_used }}</dd></div>
+  <div><dt>Hours estimated</dt><dd data-testid="hours-estimated">{{ report.estimated_text }}</dd></div>
+  <div><dt>Next milestone</dt><dd data-testid="next-milestone">{% if report.milestone_day %}{{ report.milestone_name }}, {{ report.milestone_day|date:"Y-m-d" }}{% else %}–{% endif %}</dd></div>
+  {% if rights.reads_all %}
+  <div><dt>Budget (€)</dt><dd data-testid="budget">{% if report.budget_cents %}{{ report.budget }}{% else %}–{% endif %}</dd></div>
+  <div><dt>Forecast (€)</dt><dd data-testid="forecast">{{ report.forecast }}</dd></div>
+  {% endif %}
+</dl>
+<p class="hint">As it was on {{ report.figures_at|date:"Y-m-d H:i" }}, without the projects inside.{% if rights.reads_all %} Only managers see the money.{% endif %}</p>

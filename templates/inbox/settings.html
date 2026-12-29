@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Settings of the inbox{% endblock %}
+{% block head %}{% include "inbox/head.html" with here="settings" %}{% endblock %}
+{% block content %}
+<h2>I want messages for</h2>
+<table class="rows medium" data-csrf="{{ csrf_token }}">
+  <tbody>
+  {% for reason, about, wanted in rows %}
+  <tr data-testid="reason-row">
+    <td class="day"><label><input type="checkbox" data-testid="wanted" data-url="{% url 'set-wanted' reason.name %}" autocomplete="off"{% if wanted %} checked{% endif %}> <b data-testid="reason">{{ reason.label }}</b></label></td>
+    <td class="hint">{{ about }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Different for a project</h2>
+<form method="post" action="{% url 'save-project-reason' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=project_form.project %}
+  {% include "field.html" with field=project_form.project_reason %}
+  {% include "field.html" with field=project_form.project_wanted %}
+  <button data-testid="save-project">Save</button>
+  <small>This counts more than the list above, and only for this project, not for those inside it.</small>
+</form>
+{% if own %}<ul class="names">{% for one in own %}<li data-testid="project-reason-row"><span class="key">{{ one.project.key }}</span> {{ one.reason|word }}: <b>{{ one.wanted|yesno:"yes,no" }}</b></li>{% endfor %}</ul>{% endif %}
+
+<h2>Mute a project for a while</h2>
+<form method="post" action="{% url 'mute-project' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=mute_form.mute_project %}
+  {% include "field.html" with field=mute_form.mute_until %}
+  <button data-testid="mute">Mute</button>
+  <small>Messages from it that would come meanwhile are never made, only those with your name behind an @.</small>
+</form>
+{% for one in muted %}
+<div class="line medium" data-testid="muted-row"><span><span class="key">{{ one.project.key }}</span> {{ one.project.name }}, muted until {{ one.until|date:"Y-m-d" }}</span> <form method="post" action="{% url 'unmute-project' one.pk %}">{% csrf_token %}<button class="quiet" data-testid="unmute" aria-label="Don't mute {{ one.project.key }} any more">Don't mute any more</button></form></div>
+{% endfor %}
+
+<h2>Who stands in for me</h2>
+<form method="post" action="{% url 'save-stand-in' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=stand_in_form.stand_in %}
+  {% include "field.html" with field=stand_in_form.from %}
+  {% include "field.html" with field=stand_in_form.to %}
+  <button data-testid="save-stand-in">Save</button>
+  <small>In this time the person gets a copy of everything that is given to you or waits for you, with your name, if they can see it.{% if stand_in and stand_in.last < today %} This period is over.{% endif %}</small>
+</form>
+{% for one in stands_in_for %}<p class="hint">You stand in for {{ one.user.name }} from {{ one.first|date:"Y-m-d" }} to {{ one.last|date:"Y-m-d" }}.</p>{% endfor %}
+{% endblock %}

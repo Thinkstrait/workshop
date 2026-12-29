@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}{% if page %}{{ page }}{% else %}New page{% endif %}{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+{% if page %}{% include "wiki/crumbs.html" %}{% else %}<p class="crumbs"><a href="{% wiki_url wiki 'wiki' %}">Wiki</a></p>{% endif %}
+<h2 class="place">{% if page %}Edit “{{ page }}”{% else %}New page{% endif %}</h2>
+{% if theirs %}
+<div class="card meanwhile">
+  <h2>What they have changed since you opened the page</h2>
+  <ul>{% for one in since %}<li>Version {{ one.number }} by {{ one.user.name }}, {{ one.at|date:"Y-m-d H:i" }}{% if one.note %}: {{ one.note }}{% endif %}</li>{% endfor %}</ul>
+  {% if base and base.title != theirs.title %}<p>The title was “{{ base.title }}” and is “{{ theirs.title }}” now.</p>{% endif %}
+  {% if base and base.parent != theirs.parent %}<p>It lies {% if theirs.parent %}under “{{ theirs.parent }}”{% else %}at the top{% endif %} now.</p>{% endif %}
+  {% include "wiki/lines.html" %}
+</div>
+{% endif %}
+{# autocomplete="off": reloading must not bring back an old text next to a new version. #}
+<form method="post" action="{% if page %}{% wiki_url wiki 'wiki-edit' page.pk %}{% else %}{% new_page_url wiki %}{% endif %}" novalidate autocomplete="off" class="card">
+  {% csrf_token %}{{ form.version }}
+  {% include "field.html" with field=form.title %}
+  {% if theirs %}<div class="both">{% include "field.html" with field=form.text %}
+  <div class="field"><span class="label">Their text</span><div class="their-text" data-testid="their-text" tabindex="0">{{ theirs.text }}</div></div></div>
+  {% else %}{% include "field.html" with field=form.text %}{% endif %}
+  <details class="help">
+    <summary>How to write it</summary>
+    <table>
+      <tr><td><code># Heading</code>, <code>## Smaller one</code></td><td>With three or more there is a table of contents</td></tr>
+      <tr><td><code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></td><td></td></tr>
+      <tr><td><code>- point</code>, <code>1. first</code></td><td>Lists, with an empty line before them</td></tr>
+      <tr><td><code>[[Lime plaster]]</code>, <code>[[Lime plaster|how we mix it]]</code></td><td>Link to a page of this wiki, also if it doesn't exist yet</td></tr>
+      <tr><td><code>#12</code></td><td>Link to a task</td></tr>
+      <tr><td><code>[text](https://example.org)</code></td><td>Link to another place</td></tr>
+      <tr><td><code>![](kiln.png)</code></td><td>Picture that was added to the page</td></tr>
+      <tr><td><code>{% templatetag openvariable %}Safety rules{% templatetag closevariable %}</code></td><td>Shows the text of that page here</td></tr>
+      <tr><td><code>| Sand | Lime |</code><br><code>|------|------|</code><br><code>| 3    | 1    |</code></td><td>Table</td></tr>
+    </table>
+  </details>
+  {% include "field.html" with field=form.under %}
+  {% include "field.html" with field=form.note %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% if page %}{% page_url wiki page %}{% else %}{% wiki_url wiki 'wiki' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

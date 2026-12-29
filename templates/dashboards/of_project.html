@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Dashboards · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="dashboards" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>Dashboards that are shared with this project</h2><a class="button quiet" href="{% url 'dashboard' %}">My dashboard</a></div>
+{% for one in dashboards %}<div class="line" data-testid="dashboard-row"><a data-testid="open" href="{% url 'shared-dashboard' one.pk %}">Dashboard of {{ one.user.name }}</a></div>
+{% empty %}<p class="empty">Nobody has shared a dashboard with this project yet.</p>{% endfor %}
+{% endblock %}

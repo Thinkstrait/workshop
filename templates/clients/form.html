@@ -1,0 +1,11 @@
+{% extends "clients/base.html" %}
+{% block title %}Report something{% endblock %}
+{% block head %}<p class="crumbs">{{ project.name }}</p><h1>Report something</h1>{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "clients/report_fields.html" %}
+  <div class="actions"><button data-testid="report">Send</button></div>
+  <p class="hint">Then you get a link to your report, with which you can see how far it is.</p>
+</form>
+{% endblock %}

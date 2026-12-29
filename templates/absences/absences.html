@@ -1,0 +1,37 @@
+{% extends "absences/page.html" %}
+{% block title %}My absences{% endblock %}
+{% block name %}My absences{% endblock %}
+{% block content %}
+<dl class="sums">
+  <div><dt>Holidays in {{ year.number }}</dt><dd>{{ whole }}</dd></div>
+  <div><dt>Taken</dt><dd data-testid="taken">{{ year.taken }}</dd></div>
+  <div><dt>Planned</dt><dd data-testid="planned">{{ year.planned }}</dd></div>
+  <div><dt>Left</dt><dd data-testid="left">{{ year.left }}</dd></div>
+</dl>
+{% for later in later_years %}<p class="hint">In {{ later.number }}: {{ later.planned }} planned, {{ later.left }} left.</p>{% endfor %}
+<form method="post" action="{% url 'absences' %}" novalidate class="card inline" autocomplete="off">
+  {% csrf_token %}
+  {% include "field.html" with field=form.first class="short-day" %}
+  {% include "field.html" with field=form.last class="short-day" %}
+  {% include "field.html" with field=form.why %}
+  {% include "check.html" with field=form.half %}
+  <button data-testid="save">Save</button>
+  <small>The last day is included; for one day it can stay empty. Only Monday to Friday count, without the holidays of everybody. The lead of your team or the administrator has to approve a holiday; until then it is planned. Training and sick days count at once.</small>
+</form>
+{% if nobody_judges %}<p class="notice clash">There is nobody who could approve your holiday: you are in no team with another lead.</p>{% endif %}
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Days</th><th>Why</th><th>State</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="absence-row">
+    <td class="main">{{ row.days_text }}</td>
+    <td>{{ row.why }}</td>
+    <td><span class="status s-{{ row.state }}" data-testid="state">{{ row.state }}</span>{% if row.judge %} <span class="hint">by {{ row.judge.name }}</span>{% endif %}</td>
+    <td class="end"><form method="post" action="{% url 'remove-absence' row.pk %}" data-confirm="Remove {{ row.why }}, {{ row.days_text }}?">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ row.why }}, {{ row.days_text }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">You haven't entered anything yet.</p>{% endif %}
+{% endblock %}

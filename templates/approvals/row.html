@@ -1,0 +1,22 @@
+{% comment %}One question with its answers. Needs: approval (from approvals.services.prepare); for_client on
+the page of a client: then our reasons and what it means for the task aren't there.{% endcomment %}
+<article class="card approval" id="approval-{{ approval.pk }}" data-testid="approval-row">
+  <div class="heading"><h3 class="text">{{ approval.question }}</h3><span class="status r-{{ approval.result }}" data-testid="result">{{ approval.result }}</span></div>
+  <p class="hint">Asked by {{ approval.asked_by.name }} on {{ approval.asked_at|date:"Y-m-d" }}. {% if approval.rule == "all" %}All have to agree.{% elif approval.rule == "one" %}One who agrees is enough.{% else %}More than half have to agree.{% endif %}{% if approval.last_day %} Last day: {{ approval.last_day|date:"Y-m-d" }}. Whoever hasn't answered by then counts as {{ approval.without_answer }}.{% endif %}{% if approval.decided_at %} Decided on {{ approval.decided_at|date:"Y-m-d H:i" }}.{% endif %}</p>
+  {% if approval.is_condition and not for_client %}<p class="hint"><b>The task can't be finished before this is agreed.</b>{% if rights.manage and approval.result != "agreed" %} <button form="drop-{{ approval.pk }}" class="quiet" data-testid="drop-condition">Not any more</button>{% endif %}</p>{% endif %}
+  {% for file in approval.files.all %}<div class="file"><a data-testid="download" href="{% if for_client %}{% url 'client-approval-file' approval.pk file.pk %}{% else %}{% url 'approval-file' approval.task_id approval.pk file.pk %}{% endif %}">{{ file.name }}</a> <span class="hint">{{ file.size|filesizeformat }}</span></div>{% endfor %}
+  {% for vote in approval.given %}
+  <div class="line" data-testid="vote-row"><span><b>{{ vote.user.name }}</b> <span class="answer-{% if vote.answer == 'agreed' %}yes{% else %}no{% endif %}">{{ vote.answer }}</span>{% if vote.by_time %} <span class="hint">without an answer until the last day</span>{% endif %}{% if vote.reason %}{% if not for_client or not vote.user.is_staff %}<span class="text">: {{ vote.reason }}</span>{% endif %}{% endif %}</span> <time class="hint">{{ vote.at|date:"Y-m-d H:i" }}</time></div>
+  {% endfor %}
+  {% if approval.left %}<p class="hint">{% if approval.is_open %}No answer yet{% else %}Not needed any more{% endif %}: {% for vote in approval.left %}{{ vote.user.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if approval.can_answer %}
+  <form method="post" action="{% if for_client %}{% url 'client-approval' approval.pk %}{% else %}{% url 'answer-approval' approval.task_id approval.pk %}{% endif %}" novalidate autocomplete="off" class="judge">
+    {% csrf_token %}
+    <button name="answer" value="agree" data-testid="agree">I agree</button>
+    <div class="refusing"><input name="refuse_reason" data-testid="refuse-reason" aria-label="Reason for refusing" placeholder="Reason, if you refuse">
+    <button class="quiet" name="answer" value="refuse" data-testid="refuse">I refuse</button></div>
+  </form>
+  {% if approval.mine.answer %}<p class="hint">You have answered “{{ approval.mine.answer }}”. You can change that until the result is certain.</p>{% endif %}
+  {% endif %}
+  {% if approval.is_condition and rights.manage and not for_client %}<form id="drop-{{ approval.pk }}" method="post" action="{% url 'drop-condition' approval.task_id approval.pk %}">{% csrf_token %}</form>{% endif %}
+</article>

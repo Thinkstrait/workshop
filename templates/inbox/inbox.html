@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block head %}{% include "inbox/head.html" with here="inbox" %}{% endblock %}
+{% block content %}
+<div class="heading">
+  <form method="get" class="inline" novalidate>
+    {% include "field.html" with field=form.filter_project %}
+    {% include "field.html" with field=form.filter_reason %}
+    {% include "check.html" with field=form.unread_only %}
+    <button class="quiet" data-testid="find">Find</button>
+  </form>
+  <form method="post" action="{% url 'read-all' %}">{% csrf_token %}<input type="hidden" name="query" value="{{ query }}"><button class="quiet" data-testid="mark-all"{% if not unread_count %} disabled{% endif %}>Mark all as read</button></form>
+</div>
+{% for message in rows %}
+<article class="message{% if not message.read_at %} unread{% endif %}" data-testid="message-row">
+  <div>
+    <p><span class="reason r-{{ message.reason|slugify }}" data-testid="reason">{{ message.get_reason_display }}</span>
+      {% if message.names %}<span class="hint">{% if message.own %}also for{% else %}instead of{% endif %} <b data-testid="instead-of">{{ message.names }}</b></span>{% endif %}
+      {% if message.project %}<a class="key" href="{% url 'project' message.project.key %}" title="{{ message.project.name }}">{{ message.project.key }}</a>{% endif %}
+      {% if message.task_id %}<span class="hint">{{ message.task_id }}</span>{% endif %}
+      <a class="about" data-testid="open" href="{{ message.open }}">{{ message.title }}</a></p>
+    {% if message.is_summary %}<ul>{% for line in message.details %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% elif message.details %}<p>{% for line in message.details %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+    {% for quote in message.quotes %}<blockquote>{{ quote }}</blockquote>{% endfor %}
+    <p class="hint">{% if message.actor %}{{ message.actor.name }}, {% endif %}{{ message.at|date:"Y-m-d H:i" }}</p>
+  </div>
+  <div class="actions">
+    {% if not message.read_at %}<form method="post" action="{% url 'read-message' message.pk %}">{% csrf_token %}<input type="hidden" name="query" value="{{ query }}"><button class="quiet" data-testid="mark-read" aria-label="Mark “{{ message.title }}” as read">Mark as read</button></form>{% endif %}
+    <form method="post" action="{% url 'message-later' message.pk %}" class="put-away" novalidate autocomplete="off">{% csrf_token %}<input type="hidden" name="query" value="{{ query }}"><input data-testid="later-day" name="later_day" data-day placeholder="YYYY-MM-DD" maxlength="10" aria-label="Remind me of “{{ message.title }}” on this day"><button class="quiet" data-testid="later">Remind me later</button></form>
+  </div>
+  {% if message.figures %}<div class="sent-table">{% include "tables/figures.html" with figures=message.figures %}</div>{% endif %}
+</article>
+{% empty %}<p class="empty">{% if any %}No message fits this filter.{% else %}No messages. You get one when something happens that concerns you.{% endif %}</p>
+{% endfor %}
+{% if page.paginator.num_pages > 1 %}
+<div class="list-end"><span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span><nav aria-label="Pages">
+  {% if page.has_previous %}<a class="button quiet" data-testid="previous-page" href="?{{ pages }}page={{ page.previous_page_number }}">‹ Newer</a>{% endif %}
+  {% if page.has_next %}<a class="button quiet" data-testid="next-page" href="?{{ pages }}page={{ page.next_page_number }}">Older ›</a>{% endif %}
+</nav></div>
+{% endif %}
+{% endblock %}

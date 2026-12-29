@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Who can do {{ task.pk }} {{ task.title }}?{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'project' project.key %}">{{ project.name }}</a> / <a href="{% url 'task' task.pk %}">{{ task.title }}</a></p>
+<h1>Who can do it?</h1>
+{% endblock %}
+{% block content %}
+{% if missing %}<p class="empty">This can only be said when the task has days and an estimate. Missing: {{ missing|join:", " }}.</p>
+{% else %}
+<p>{{ task.estimate|floatformat:"-2" }} hours, from {{ task.start|date:"Y-m-d" }} to {{ task.due|date:"Y-m-d" }}{% if task.assignee %}. Now it is given to {{ task.assignee.name }}{% elif task.team %}. Now it is given to the team {{ task.team.name }}{% endif %}.{% if needed %} It asks for {% for one in needed %}{{ one }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Name</th><th class="num" title="Possible minus planned, without this task">Free hours</th><th class="num">Possible</th><th class="num">Planned</th><th></th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="person-row">
+    <td class="main">{{ row.person.name }}</td>
+    <td class="num" data-label="free"><b data-testid="free">{{ row.cell.free }}</b></td>
+    <td class="num" data-label="possible">{{ row.cell.possible }}</td>
+    <td class="num" data-label="planned">{{ row.cell.planned }}</td>
+    <td>{% if row.away %}<span class="danger">away the whole time</span>{% elif not row.known %}<span class="hint">no hours per week entered</span>{% endif %}</td>
+    <td class="end">{% if not row.can_work %}<span class="hint">only reads here</span>{% elif rights.work %}{% if row.person.pk == task.assignee_id %}<span class="tag">has it</span>{% else %}<form method="post" action="{% url 'give-task' task.pk row.person.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ task.version }}"><button class="quiet" data-testid="give" aria-label="Give it to {{ row.person.name }}">Give it</button></form>{% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="hint">Free are the hours that are possible from {{ period.0|date:"Y-m-d" }} to {{ period.1|date:"Y-m-d" }}, minus what else is planned on these days. This task itself doesn't count.</p>
+{% else %}<p class="empty">{% if needed and without %}Nobody in this project has all the skills that the task asks for.{% else %}The project has no members.{% endif %}</p>{% endif %}
+{% if without %}<p class="hint">Without the needed skills: {% for person in without %}{{ person.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% endif %}
+{% endblock %}

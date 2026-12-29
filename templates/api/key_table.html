@@ -1,0 +1,18 @@
+{% comment %}Needs: keys; all = with their owners, for the administrator{% endcomment %}
+<div class="wide-table"><table class="rows">
+  <thead><tr>{% if all %}<th>Person</th>{% endif %}<th>Name</th><th>Begins with</th><th>May</th><th>Projects</th><th>Last day</th><th>Last used</th><th></th></tr></thead>
+  <tbody>
+  {% for key in keys %}
+  <tr data-testid="key-row">
+    {% if all %}<td data-testid="owner">{{ key.owner.name }}{% if key.owner.locked %} <span class="tag">locked</span>{% endif %}</td>{% endif %}
+    <td class="main">{{ key.name }}</td>
+    <td><code data-testid="key-start">{{ key.start }}</code>…</td>
+    <td>{% if key.may_write %}read and write{% else %}read only{% endif %}</td>
+    <td>{% if key.limited %}{{ key.where|join:", "|default:"none any more" }}{% else %}all{% endif %}</td>
+    <td>{% if key.last_day %}{{ key.last_day|date:"Y-m-d" }}{% if key.over %} <span class="tag">over</span>{% endif %}{% else %}<span class="hint">none</span>{% endif %}</td>
+    <td data-testid="last-used">{% if key.used %}{{ key.used|date:"Y-m-d H:i" }}{% else %}never{% endif %}</td>
+    <td><form method="post" action="{% if all %}{% url 'withdraw-any-key' key.pk %}{% else %}{% url 'withdraw-key' key.pk %}{% endif %}">{% csrf_token %}<button class="quiet" data-testid="withdraw" aria-label="Withdraw the key {{ key.name }}">Withdraw</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>

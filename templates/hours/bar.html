@@ -1,0 +1,5 @@
+{% comment %}The running clock, on every page. short: without the name of the task{% endcomment %}
+<div class="clock not-printed" id="clock">
+  <span><span class="dot" aria-hidden="true"></span> Your clock is running: <a href="{% url 'clock' %}" id="clock-time" data-seconds="{{ clock.seconds }}">since {{ clock.started_at|date:"H:i" }}</a>{% if not short %}{% if clock.sees_task %}, for <a href="{% url 'task' clock.task_id %}">{{ clock.task_id }} {{ clock.task.title }}</a>{% else %}, for task {{ clock.task_id }}{% endif %}{% endif %}</span>
+  <form method="post" action="{% url 'stop-clock' %}">{% csrf_token %}<input type="hidden" name="clock" value="{{ clock.pk }}"><input type="hidden" name="next" value="{{ clock.next }}"><button data-testid="stop-clock">Stop</button></form>
+</div>

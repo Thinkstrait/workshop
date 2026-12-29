@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Change hours{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'task' task.pk %}#hours">{{ task.pk }} {{ task.title }}</a></p><h1>Change hours</h1>{% endblock %}
+{% block content %}
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}{{ form.version }}
+  {% include "hours/fields.html" %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'task' task.pk %}#hours">Cancel</a></div>
+</form>
+{% endblock %}

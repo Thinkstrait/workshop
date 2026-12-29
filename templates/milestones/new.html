@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}New milestone · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="roadmap" %}{% endblock %}
+{% block content %}
+<h2>New milestone</h2>
+<form method="post" novalidate autocomplete="off" class="card medium">
+  {% csrf_token %}
+  {% include "milestones/fields.html" %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'roadmap' project.key %}">Cancel</a></div>
+</form>
+{% endblock %}

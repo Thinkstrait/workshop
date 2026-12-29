@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block head %}<h1>People</h1>{% endblock %}
+{% block content %}
+<p class="hint">A locked person is signed out at once and can't sign in any more. Their name stays on everything they did.</p>
+<p class="hint">Hours per week, like 38:30, count from the day that you enter with them. For a change later on, enter the new hours with their first day; 0 when somebody leaves.</p>
+{% if link %}<div class="notice"><p>With this link {{ link.name }} can choose a new password. It works once, for one day, and is shown only now: <a data-testid="link" href="{{ link.address }}">{{ link.address }}</a></p></div>{% endif %}
+<p data-csrf="{{ csrf_token }}"><label class="tick"><input type="checkbox" data-testid="demand-second-step" data-url="{% url 'demand-second-step' %}" autocomplete="off"{% if for_managers %} checked{% endif %}> All managers need the second step when signing in. Whoever doesn't have it yet can't open any other page before.</label></p>
+<table class="rows people" data-csrf="{{ csrf_token }}">
+  <thead><tr><th>Name</th><th>E-mail</th><th>Since</th><th>Locked</th><th>Hours per week</th><th>Holidays per year</th><th>Account</th></tr></thead>
+  <tbody>
+  {% for person in people %}
+  <tr data-testid="person-row">
+    <td class="main">{{ person.name }}{% if person.is_admin %} <span class="tag">administrator</span>{% endif %}</td>
+    <td>{{ person.email }}</td>
+    <td>{{ person.created_at|date:"Y-m-d" }}</td>
+    <td><input type="checkbox" data-testid="locked" data-url="{% url 'set-locked' person.pk %}" aria-label="Lock {{ person.name }}" autocomplete="off"{% if person.locked %} checked{% endif %}></td>
+    <td class="week-hours">
+      <form method="post" action="{% url 'save-week-hours' person.pk %}" novalidate autocomplete="off">
+        {% csrf_token %}
+        <label>Hours <input data-testid="week-hours" name="week_hours" value="{{ person.typed.week_hours }}" placeholder="38:30" maxlength="20"></label>
+        <label>Valid from <input data-testid="valid-from" name="valid_from" value="{{ person.typed.valid_from }}" data-day placeholder="YYYY-MM-DD" maxlength="10"></label>
+        <button class="quiet" data-testid="save-hours" aria-label="Save the hours of {{ person.name }}">Save</button>
+      </form>
+      {% for setting, now in person.settings %}
+      <form method="post" class="setting" action="{% url 'remove-week-hours' person.pk setting.pk %}" data-confirm="Remove {{ setting.time }} hours per week from {{ setting.valid_from|date:'Y-m-d' }} on for {{ person.name }}? The hours due are calculated again.">
+        {% csrf_token %}<span{% if now %} class="now"{% endif %}>{{ setting.time }} from {{ setting.valid_from|date:"Y-m-d" }}</span>
+        <button class="quiet" data-testid="remove-hours" aria-label="Remove this setting">Remove</button>
+      </form>
+      {% endfor %}
+      <a href="{% url 'months' %}?person={{ person.pk }}">Months</a>
+    </td>
+    <td class="holidays-per-year">
+      <form method="post" action="{% url 'save-holidays' person.pk %}" novalidate autocomplete="off">
+        {% csrf_token %}
+        <label>Days <input data-testid="holidays-per-year" name="holidays_per_year" value="{{ person.typed.holidays_per_year }}" placeholder="30" inputmode="decimal" maxlength="10"></label>
+        <button class="quiet" data-testid="save-holidays" aria-label="Save the holidays per year of {{ person.name }}">Save</button>
+      </form>
+      <span class="hint">{{ person.year.number }}: {{ person.year.taken }} taken, {{ person.year.planned }} planned, {{ person.year.left }} left</span>
+    </td>
+    <td class="account">{% include "people/account.html" %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if clients %}
+<h2>Clients</h2>
+<p class="hint">They were invited on the page “Clients” of a project, and only see what is open for them there.</p>
+<table class="rows" data-csrf="{{ csrf_token }}">
+  <thead><tr><th>Name</th><th>E-mail</th><th>Projects</th><th>Locked</th><th>Account</th></tr></thead>
+  <tbody>
+  {% for person in clients %}
+  <tr data-testid="client-row">
+    <td class="main">{{ person.name }}</td>
+    <td>{{ person.email }}</td>
+    <td>{% for one in person.access.all %}<a href="{% url 'clients' one.project.key %}">{{ one.project.key }}</a>{% if not one.since %} <span class="tag">invited</span>{% endif %} {% empty %}<span class="hint">none</span>{% endfor %}</td>
+    <td><input type="checkbox" data-testid="locked" data-url="{% url 'set-locked' person.pk %}" aria-label="Lock {{ person.name }}" autocomplete="off"{% if person.locked %} checked{% endif %}></td>
+    <td class="account">{% include "people/account.html" %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

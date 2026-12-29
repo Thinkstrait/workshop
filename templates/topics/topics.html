@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Topics · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="topics" %}{% endblock %}
+{% block content %}
+{% if topics %}
+<table class="rows">
+  <thead><tr><th>Topic</th><th>Asked by</th><th class="num">Replies</th><th>Last reply</th></tr></thead>
+  <tbody>
+  {% for one in topics %}
+  <tr data-testid="topic-row">
+    <td class="main"><a data-testid="open" href="{% url 'topic' project.key one.pk %}">{{ one.title }}</a>{% if one.pinned %} <span class="tag">pinned</span>{% endif %}{% if one.closed %} <span class="tag">closed</span>{% endif %}{% if one.solution_id %} <span class="status s-done">solved</span>{% endif %}</td>
+    <td>{{ one.author.name }}</td>
+    <td class="num">{{ one.replies_count }}</td>
+    <td class="day">{{ one.answered|date:"Y-m-d H:i" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no topics yet.</p>{% endif %}
+{% if form %}
+<form method="post" novalidate autocomplete="off" class="card medium below">
+  {% csrf_token %}
+  <h2 class="first">New topic</h2>
+  {% include "field.html" with field=form.title %}
+  {% include "field.html" with field=form.text %}
+  <div class="actions"><button data-testid="save">Add topic</button></div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% for lane in lanes %}
+{% if divided %}<section class="lane" data-testid="lane" data-lane="{{ lane.name }}">
+<h3>{{ lane.shown }} <span class="hint">{{ lane.count }}</span></h3>{% endif %}
+<div class="wall">
+  {% for cell in lane.cells %}{% include "boards/column.html" with first=forloop.parentloop.first %}{% endfor %}
+</div>
+{% if divided %}</section>{% endif %}
+{% endfor %}

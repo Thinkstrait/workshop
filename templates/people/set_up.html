@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Second step{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Switch on the second step</h1>{% endblock %}
+{% block content %}
+<div class="card">
+  <ol>
+    <li>Install an app for signing in on your phone, if you don't have one: any that shows six digits which change every 30 seconds.</li>
+    <li>In the app, add an account and scan this picture:<br><img class="qr" data-testid="qr" src="{{ qr }}" alt="QR code with the secret that stands below"></li>
+    <li>Or type in this secret: <code class="secret" data-testid="secret">{{ secret }}</code></li>
+    <li>Type in the code that the app shows now.</li>
+  </ol>
+  <form method="post" action="{% url 'set-up-second-step' %}" novalidate autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=form.code %}
+    <div class="actions"><button data-testid="confirm">Switch on</button> <a href="{% url 'security' %}">Not now</a></div>
+  </form>
+</div>
+{% endblock %}

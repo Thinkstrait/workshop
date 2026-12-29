@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Import · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="import" %}{% endblock %}
+{% block content %}
+<form method="post" class="card" enctype="multipart/form-data" novalidate autocomplete="off">
+  <h2>Bring in tasks from a file</h2>
+  {% csrf_token %}
+  {% include "field.html" with field=form.file %}
+  <button data-testid="upload">Upload</button>
+  <p class="hint">Nothing happens to the project yet: on the next page you choose which column is what, and see what would come of it.</p>
+</form>
+<p><a href="{% url 'imports' project.key %}">What was brought in until now</a></p>
+{% endblock %}

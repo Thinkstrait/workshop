@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}{{ title }}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% wiki_url wiki 'wiki' %}">Wiki</a></p>
+<h2 class="place">{{ title }}</h2>
+<p>This page doesn't exist yet.</p>
+{% if wiki.may_write %}<p><a class="button" data-testid="new-page" href="{% new_page_url wiki title %}">Make it</a></p>{% endif %}
+{% endblock %}

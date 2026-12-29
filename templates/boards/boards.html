@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Boards · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="boards" %}{% endblock %}
+{% block content %}
+{% if running %}<p>The stretch “{{ running }}” is running: <a href="{% url 'stretch-board' project.key %}">see its board</a></p>{% endif %}
+{% if boards %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>Columns</th><th>Lanes</th>{% if rights.manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for board in boards %}
+  <tr data-testid="board-row">
+    <td class="main"><a data-testid="open" href="{% url 'board' project.key board.pk %}">{{ board.name }}</a></td>
+    <td>{% for column in board.columns.all %}{{ column.status }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{% if board.lanes != "none" %}by {{ board.lanes }}{% endif %}</td>
+    {% if rights.manage %}<td class="end"><div class="actions">
+      <a class="button quiet" data-testid="edit" href="{% url 'edit-board' project.key board.pk %}" aria-label="Edit {{ board.name }}">Edit</a>
+      <form method="post" action="{% url 'delete-board' project.key board.pk %}" data-confirm="Delete the board “{{ board.name }}”? Its tasks stay.">{% csrf_token %}<button class="quiet" data-testid="delete" aria-label="Delete {{ board.name }}">Delete</button></form>
+    </div></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no boards yet.</p>{% endif %}
+{% if rights.manage %}<div class="medium"><h2>New board</h2>{% include "boards/form.html" with button="Add board" board=None %}</div>{% endif %}
+{% endblock %}

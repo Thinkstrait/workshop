@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="topics" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'topics' project.key %}">Topics</a></p>
+<div class="heading" data-csrf="{{ csrf_token }}">
+  <h2 class="place">{{ topic.title }}</h2>
+  {% if rights.manage %}<div class="actions">
+    <label class="tick"><input type="checkbox" data-testid="pinned" data-url="{% url 'pin-topic' project.key topic.pk %}" autocomplete="off"{% if topic.pinned %} checked{% endif %}> pinned</label>
+    <label class="tick"><input type="checkbox" data-testid="closed" data-url="{% url 'close-topic' project.key topic.pk %}" autocomplete="off"{% if topic.closed %} checked{% endif %}> closed</label>
+  </div>{% elif topic.pinned %}<span class="tag">pinned</span>{% endif %}
+</div>
+<article class="card">
+  <p class="hint">{{ topic.author.name }}, {{ topic.at|date:"Y-m-d H:i" }}</p>
+  <div class="formatted">{{ text }}</div>
+</article>
+{% if solution %}
+<article class="card solution">
+  <p class="hint"><b>Solution</b> by {{ solution.author.name }}, <a href="#reply-{{ solution.pk }}">{{ solution.at|date:"Y-m-d H:i" }}</a></p>
+  <div class="formatted" data-testid="solution-text">{{ solution.html }}</div>
+</article>
+{% endif %}
+<h2>Replies</h2>
+{% for one in replies %}
+<article class="comment" id="reply-{{ one.pk }}" data-testid="reply-row">
+  <header><b>{{ one.author.name }}</b> <time>{{ one.at|date:"Y-m-d H:i" }}</time>{% if one == solution %} <span class="status s-done">solution</span>{% endif %}
+    {% if asked %}<form method="post" class="beside" action="{% url 'mark-solution' project.key topic.pk one.pk %}">{% csrf_token %}{% if one == solution %}<button class="quiet" data-testid="not-solution">Not the solution</button>{% else %}<input type="hidden" name="marked" value="1"><button class="quiet" data-testid="solution">This is the solution</button>{% endif %}</form>{% endif %}
+  </header>
+  <div class="formatted">{{ one.html }}</div>
+</article>
+{% empty %}<p class="empty">No replies yet.</p>
+{% endfor %}
+<p class="hint after" data-when="closed"{% if not topic.closed %} hidden{% endif %}>This topic is closed, so nobody can reply any more.</p>
+{% if form %}
+<form method="post" action="{% url 'add-reply' project.key topic.pk %}" novalidate autocomplete="off" class="medium after" data-unless="closed"{% if topic.closed %} hidden{% endif %}>
+  {% csrf_token %}
+  {% include "field.html" with field=form.reply %}
+  <div class="actions"><button data-testid="add-reply">Reply</button></div>
+</form>
+{% endif %}
+{% endblock %}

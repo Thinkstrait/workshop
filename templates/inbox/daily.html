@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Daily work{% endblock %}
+{% block head %}{% include "inbox/head.html" with here="daily" %}{% endblock %}
+{% block content %}
+<p class="hint">This happens by itself every day, as soon as somebody opens a page: tasks that come back on that day, messages about tasks that are late or due tomorrow, reminders that come back, the summaries for managers, saved tables that are sent on that day, approvals whose last day is over, what clients haven't reacted to for 14 days, and deleting messages that were read more than 90 days ago and tasks that were deleted more than 30 days ago. Here you can do it by hand, as if it was this day. Doing it again changes nothing.</p>
+{% if done is not None %}
+<div class="card" data-testid="done"><h2>Done for {{ form.cleaned_data.day|date:"Y-m-d" }}</h2>
+  <ul>{% for what, count in done.items %}<li>{{ what }}: {{ count }}</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="get" novalidate autocomplete="off" class="card inline">
+  {% include "field.html" with field=form.day %}
+  <button data-testid="run">Do the work of this day</button>
+</form>
+{% endblock %}

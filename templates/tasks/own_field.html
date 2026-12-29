@@ -1,0 +1,10 @@
+{% comment %}One of the administrator's fields in the form. Needs: part, see TaskForm.own_parts.{% endcomment %}
+<div data-part="{{ part.own.key }}">
+{% if part.own.calculated %}<div class="field">
+  <span class="label">{{ part.own.shown }}</span>
+  <div class="result" data-testid="field" data-field="{{ part.own.name }}" data-first="{{ part.own.first.key }}" data-operation="{{ part.own.operation }}" data-second="{{ part.own.second.key }}">{{ part.text }}</div>
+  <small>{{ part.own.hint }}</small>
+</div>
+{% elif part.own.kind == "yes/no" %}{% include "check.html" with field=part.bound %}
+{% else %}{% include "field.html" with field=part.bound %}{% endif %}
+</div>

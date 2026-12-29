@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Clients · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="clients" %}{% endblock %}
+{% block content %}
+<div class="columns even">
+<section>
+  <h2 class="first">Who may come in</h2>
+  {% if rights.manage %}
+  <form method="post" action="{% url 'invite-client' project.key %}" novalidate class="card">
+    {% csrf_token %}
+    {% include "field.html" with field=invite_form.name %}
+    {% include "field.html" with field=invite_form.email %}
+    <div class="actions"><button data-testid="invite">Make a link</button></div>
+    <p class="hint">Nothing is sent by itself: you get a link, and send it to the client. For somebody who is on the list already, this makes a new link, and the old one stops working.</p>
+  </form>
+  {% endif %}
+  {% if invited %}
+  <div class="card address coming">
+    <p class="first">{% if invited.access.since %}{{ invited.access.user.name }} has an account already and sees this project from now on. This link leads there:{% else %}Send this link to {{ invited.access.user.name }}. It works once, until {{ invited.until|date:"Y-m-d H:i" }}:{% endif %}</p>
+    <p class="first"><a data-testid="invite-link" href="{{ invite_link }}">{{ invite_link }}</a></p>
+  </div>
+  {% endif %}
+  {% for one in access %}
+  <div class="line" data-testid="client-row">
+    <span><b>{{ one.user.name }}</b> {{ one.user.email }}{% if one.user.locked %} <span class="tag">locked</span>{% endif %}<br><span class="hint">{% if one.since %}here since {{ one.since|date:"Y-m-d" }}{% elif not one.invitation %}invited, but the link is used up{% elif one.invitation.expired %}the link is too old, make a new one{% else %}invited, the link works until {{ one.invitation.until|date:"Y-m-d" }}{% endif %}</span></span>
+    {% if rights.manage %}<form method="post" action="{% url 'remove-client' project.key one.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ one.user.name }}">Remove</button></form>{% endif %}
+  </div>
+  {% empty %}<p class="empty">No clients yet.</p>{% endfor %}
+</section>
+<section>
+  <h2 class="first">What they see</h2>
+  <form method="post" action="{% url 'clients' project.key %}" novalidate autocomplete="off" class="card" data-keep="You have changed what clients see without saving it. Go on and lose those entries?">
+    {% csrf_token %}
+    <fieldset class="plain"{% if not rights.manage %} disabled{% endif %}>
+    {% include "check.html" with field=door_form.show_milestones %}
+    {% include "check.html" with field=door_form.show_documents %}
+    {% include "check.html" with field=door_form.show_invoices %}
+    {% include "check.html" with field=door_form.show_tasks %}
+    <h2>What they report</h2>
+    {% include "field.html" with field=door_form.report_type %}
+    {% include "field.html" with field=door_form.report_to %}
+    {% include "check.html" with field=door_form.public_form %}
+    {% if rights.manage %}<div class="actions"><button data-testid="save">Save</button></div>{% endif %}
+    </fieldset>
+  </form>
+  {% if form_link %}<div class="card address"><p class="first">The public form of this project:</p><p class="first"><a data-testid="form-link" href="{{ form_link }}">{{ form_link }}</a></p></div>{% endif %}
+  <p class="hint">Marked for clients: {{ marked }} task{{ marked|pluralize }}, and {% if folders %}the folder{{ folders|length|pluralize }} {% for one in folders %}<a href="{% url 'folder' project.key one.pk %}">{{ one.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}no folder of the documents{% endif %}. The tick for a task is on its page, the one for a folder on the page of the folder. Clients never see anything else: no internal comments, hours, costs, estimates, people, wiki or history.</p>
+</section>
+</div>
+{% endblock %}

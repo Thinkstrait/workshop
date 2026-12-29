@@ -1,0 +1,8 @@
+{% comment %}A block. Needs: box, a dashboards.blocks.Box; own = it can be moved and removed.{% endcomment %}
+<section class="card block-box" data-testid="block-box" data-block="{{ box.block.kind }}" data-number="{{ box.block.pk }}"{% if own %} tabindex="0" aria-label="{{ box.title }}"{% endif %}>
+  <header><h2>{{ box.title }}{% if box.block.project %} <span class="key" title="{{ box.block.project.name }}">{{ box.block.project.key }}</span>{% endif %}</h2>
+    {% if own %}<form method="post" action="{% url 'remove-block' box.block.pk %}" class="not-printed">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the block {{ box.block.kind }}" title="Remove this block">✕</button></form>{% endif %}</header>
+  {% include box.template with data=box.context %}
+  {% if box.note %}<p class="hint">{{ box.note }}</p>{% endif %}
+  {% if box.link %}<p class="more not-printed"><a href="{{ box.link }}">Everything</a></p>{% endif %}
+</section>

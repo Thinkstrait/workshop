@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}How long · {{ project.name }}{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}{% include "projects/head.html" with here="how-long" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>How long do we take?</h2><button type="button" class="quiet not-printed" id="print">Print</button></div>
+{% include "past/period.html" with hint="By the day on which they were closed. Without a day, the period has no limit there." %}
+{% if rows is not None %}
+<p class="only-printed">Closed from {{ form.cleaned_data.from|date:"Y-m-d"|default:"the beginning" }} to {{ form.cleaned_data.to|date:"Y-m-d"|default:"today" }}</p>
+<div class="wide-table">
+<table class="report how-long">
+  <thead>
+    <tr><th rowspan="2" scope="col">Type</th><th rowspan="2" scope="col">Finished</th><th colspan="3" scope="colgroup">Days from the creation to the closing</th><th colspan="3" scope="colgroup">Days from the first “in progress” to the closing</th></tr>
+    <tr>{% for i in "12" %}<th scope="col">Average</th><th scope="col">Median</th><th scope="col" title="So many days or less it took for 85 percent of the tasks">85 % within</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="type-row" data-type="{{ row.type.name }}"><th scope="row">{{ row.type.name }}</th><td{% if not row.days %} class="none"{% endif %}>{{ row.days|length }}</td>{% for name, text in row.day_texts %}<td data-testid="{{ name }}">{{ text }}</td>{% endfor %}{% for name, text in row.work_texts %}<td data-testid="{{ name }}">{{ text }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">Finished is what is closed now and isn't cancelled. If a task was opened again, only the last closing counts.</p>
+<h2>How long will the open tasks need?</h2>
+<p>{{ forecast.open }} task{{ forecast.open|pluralize }} {{ forecast.open|pluralize:"is,are" }} open on {{ today|date:"Y-m-d" }}.</p>
+<dl class="sums forecast">
+  {% for name, count, about in answers %}<div><dt>{{ name|capfirst }}</dt><dd>{% if count is None %}<span class="hint">no forecast</span>{% else %}<span data-testid="{{ name }}">{{ count }}</span> week{{ count|pluralize }}{% endif %}</dd><dd class="about-number">{{ about }}</dd></div>{% endfor %}
+</dl>
+<p class="hint">Finished in each of the last {{ weeks }} weeks, the present one at the end: {% for count in forecast.weeks %}{{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}. A week is seven days here, and the last one ends today.</p>
+{% endif %}
+{% endblock %}

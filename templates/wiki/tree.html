@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}Wiki{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+<div class="heading">
+  <h2 class="place">All pages</h2>
+  <div class="actions">
+    <a class="button quiet" href="{% wiki_url wiki 'wiki-lists' %}">Unlinked and missing pages</a>
+    {% if wiki.may_write %}<a class="button" data-testid="new-page" href="{% new_page_url wiki %}">New page</a>{% endif %}
+  </div>
+</div>
+{% if tree %}
+<nav class="card tree" aria-label="Pages">
+{% for page, begins, ends in tree %}{% if begins %}<ul>{% else %}</li>{% endif %}
+<li><a data-testid="page-link" href="{% page_url wiki page %}">{{ page }}</a>{% if page.protected %} <span class="tag">protected</span>{% endif %}{% for end in ends %}</li></ul>{% endfor %}{% endfor %}
+</nav>
+{% else %}<p class="empty">There are no pages yet.</p>{% endif %}
+{% if not project %}<p class="hint">Everybody can read and write here. Each project has a wiki of its own.</p>{% endif %}
+{% endblock %}

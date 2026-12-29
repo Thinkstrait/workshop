@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Clock{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Clock</h1>{% endblock %}
+{% block content %}
+{% if clock %}
+<div class="card">
+  <p>It is running since {{ clock.started_at|date:"Y-m-d H:i" }}, for {% if clock.sees_task %}<a href="{% url 'task' clock.task_id %}">{{ clock.task_id }} {{ clock.task.title }}</a>{% else %}task {{ clock.task_id }}{% endif %}. When you stop it, the time becomes an entry for this task; if it ran over midnight, one for each day.</p>
+  {% if reasons %}<p>The clock runs on. Correct your other hours of that day in the <a href="{% url 'week' %}?day={{ clock.started_at|date:'Y-m-d' }}">week sheet</a> and stop it again, or stop it without entering anything.</p>{% endif %}
+  <form method="post" action="{% url 'drop-clock' %}" data-confirm="Stop the clock and enter no hours?">{% csrf_token %}<input type="hidden" name="clock" value="{{ clock.pk }}"><button class="quiet" data-testid="drop-clock">Stop without entering hours</button></form>
+</div>
+{% else %}<p class="empty">Your clock isn't running. Start it on the page of a task.</p>{% endif %}
+{% endblock %}

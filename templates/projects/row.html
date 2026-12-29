@@ -1,0 +1,5 @@
+<div class="project-row{% if depth %} inside depth-{% if depth > 6 %}6{% else %}{{ depth }}{% endif %}{% endif %}" data-testid="project-row">
+  <span class="key">{{ project.key }}</span>
+  <a href="{% url 'project' project.key %}">{{ project.name }}</a>
+  {% if project.is_template %}<span class="tag">template</span>{% endif %}{% if project.archived %}<span class="tag">archive</span>{% endif %}{% if not project.public %}<span class="tag">private</span>{% endif %}
+</div>

@@ -1,0 +1,32 @@
+{% include "field.html" with field=form.title %}
+{% include "field.html" with field=form.description %}
+<div class="grid">
+  {% if form.status %}{% include "field.html" with field=form.status %}{% endif %}
+  {% include "field.html" with field=form.type %}
+  {% include "field.html" with field=form.priority %}
+  {% include "field.html" with field=form.assignee %}
+  {% include "field.html" with field=form.parent %}
+  {% include "field.html" with field=form.start %}
+  {% include "field.html" with field=form.due %}
+  {% include "field.html" with field=form.days %}
+  {% include "field.html" with field=form.estimate %}
+  {% include "field.html" with field=form.percent %}
+  {% include "field.html" with field=form.points %}
+  {% include "field.html" with field=form.stretch %}
+  {% include "field.html" with field=form.milestone %}
+</div>
+{% if form.skill_reason %}{% include "field.html" with field=form.skill_reason %}{% endif %}
+{% include "field.html" with field=form.client_text %}
+{% include "check.html" with field=form.for_clients %}
+{# The fields of the chosen type. app.js takes the others from the template when it changes. #}
+<div class="grid" id="own-fields">{% for part in form.own_parts %}{% if part.here %}{% include "tasks/own_field.html" %}{% endif %}{% endfor %}</div>
+<template id="other-fields">{% for part in form.own_parts %}{% if not part.here %}{% include "tasks/own_field.html" %}{% endif %}{% endfor %}</template>
+{{ form.types_setup|json_script:"types-setup" }}
+{% if form.step_comment %}
+{% include "field.html" with field=form.step_comment %}
+{% for status, demands in form.demands %}<p class="hint">The step to “{{ status }}” needs: {{ demands|join:", " }}.</p>{% endfor %}
+{% if form.fixed_names %}<p class="hint">Fixed as long as the task is “{{ form.task.status }}”: {{ form.fixed_names|join:", " }}.</p>{% endif %}
+{% endif %}
+{% if form.closed_milestone %}<p class="hint">{{ form.locked.milestone }}</p>{% endif %}
+{% if form.planned_days %}<p class="hint">This task was given {{ form.planned_days }} working day{{ form.planned_days|pluralize }}, but the free days have changed since. It gets its length back when somebody presses “plan again” on the <a href="{% url 'timeline' form.project.key %}">timeline</a>.</p>{% endif %}
+{% if form.calculated %}<p class="hint">First and last day, estimate and percent are calculated from the subtasks.</p>{% endif %}

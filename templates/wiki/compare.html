@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load wiki %}
+{% block title %}{{ page }}: versions {{ old.number }} and {{ new.number }}{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block head %}{% include "wiki/head.html" %}{% endblock %}
+{% block content %}
+{% include "wiki/crumbs.html" %}
+<div class="heading">
+  <h2 class="place">From version {{ old.number }} to version {{ new.number }}</h2>
+  <a class="button quiet" href="{% wiki_url wiki 'wiki-versions' page.pk %}">All versions</a>
+</div>
+<ul class="plain hint">
+  <li>Version {{ old.number }}: {{ old.user.name }}, {{ old.at|date:"Y-m-d H:i" }}{% if old.note %}: {{ old.note }}{% endif %}</li>
+  <li>Version {{ new.number }}: {{ new.user.name }}, {{ new.at|date:"Y-m-d H:i" }}{% if new.note %}: {{ new.note }}{% endif %}</li>
+</ul>
+{% if old.title != new.title %}<p>The title was “{{ old.title }}” and then “{{ new.title }}”.</p>{% endif %}
+{% if old.parent != new.parent %}<p>It lay {% if old.parent %}under “{{ old.parent }}”{% else %}at the top{% endif %} and then {% if new.parent %}under “{{ new.parent }}”{% else %}at the top{% endif %}.</p>{% endif %}
+{% if old.text == new.text %}<p class="empty">The text is the same.</p>{% else %}<div class="card">{% include "wiki/lines.html" %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+<section id="needed-skills">
+  <h2>Needed skills</h2>
+  {% for needed in needed_skills %}
+  <div class="line" data-testid="skill-row">
+    <span>{{ needed }}</span>
+    {% if rights.work %}<form method="post" action="{% url 'remove-needed-skill' task.pk needed.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ needed.skill }}">Remove</button></form>{% endif %}
+  </div>
+  {% empty %}<p class="empty">Everybody can do this task.</p>
+  {% endfor %}
+  {% if rights.work and any_skills %}
+  <form method="post" action="{% url 'add-needed-skill' task.pk %}" novalidate class="inline" autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=skill_form.skill class="wide" %}
+    {% include "field.html" with field=skill_form.lowest_level class="short" %}
+    <button data-testid="add-skill">Add</button>
+  </form>
+  {% endif %}
+</section>

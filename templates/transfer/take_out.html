@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Take out · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="take-out" %}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>The whole project as one file</h2>
+  <p>To keep it, or to bring it in on another server with Workshop. Nothing changes here.</p>
+  <p><a class="button" data-testid="zip" href="{% url 'take-out-zip' project.key %}" download>Take out as ZIP file</a></p>
+  <p>In it are: the settings of the project, its members, all tasks with their checklists, dependencies, comments, files and history, the hours, milestones, stretches, boards and saved plans, the wiki with all versions, the documents with their folders and all versions, and the topics.</p>
+  <p class="hint">Not in it are: what is in the bin, meetings and decisions, approvals, needed skills, reservations of things, rates, costs, budget and invoices, what clients can see, saved lists and tables, keys and hooks.</p>
+  <p class="hint">Whoever has the file can read everything in it, also what is only for managers here.</p>
+</section>
+{% endblock %}

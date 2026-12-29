@@ -1,0 +1,2 @@
+{% load wiki %}{% comment %}From the page itself back to it and to the wiki. Needs: wiki, page.{% endcomment %}
+<p class="crumbs"><a href="{% wiki_url wiki 'wiki' %}">Wiki</a> / <a href="{% page_url wiki page %}">{{ page }}</a></p>

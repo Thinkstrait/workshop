@@ -1,0 +1,30 @@
+{% extends "absences/page.html" %}
+{% block title %}Who is away{% endblock %}
+{% block name %}Who is away{% endblock %}
+{% block content %}
+<div class="heading">
+  <h2>{{ day|date:"l" }}, {{ day|date:"Y-m-d" }}</h2>
+  <div class="actions">
+    {% if previous %}<a class="button quiet" href="{% url 'away' %}?day={{ previous|date:'Y-m-d' }}">‹ Previous</a>{% endif %}
+    <a class="button quiet" href="{% url 'away' %}">Today</a>
+    {% if next %}<a class="button quiet" href="{% url 'away' %}?day={{ next|date:'Y-m-d' }}">Next ›</a>{% endif %}
+  </div>
+</div>
+<form method="get" action="{% url 'away' %}" class="inline" autocomplete="off">
+  <div class="field short-day"><label for="day">Day</label><input id="day" name="day" data-testid="day" data-day placeholder="YYYY-MM-DD" maxlength="10" value="{{ day|date:'Y-m-d' }}"></div>
+  <button class="quiet">Show</button>
+</form>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>Away</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="away-row">
+    <td class="main">{{ row.person.name }}</td>
+    <td>away{% if row.half %} for half the day{% endif %}{% if row.why %} <span class="hint">({{ row.why }})</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nobody is away on this day.</p>{% endif %}
+{% endblock %}

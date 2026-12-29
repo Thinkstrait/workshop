@@ -1,0 +1,20 @@
+{% extends "hours/page.html" %}
+{% block title %}Not handed in{% endblock %}
+{% block name %}Not handed in: {{ first|date:"F Y" }}{% endblock %}
+{% block content %}
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>E-mail</th><th class="num">Worked</th><th class="num">Due</th></tr></thead>
+  <tbody>
+  {% for person, worked, due in rows %}
+  <tr data-testid="person-row">
+    <td class="main">{{ person.name }}{% if person.locked %} <span class="tag">locked</span>{% endif %}</td>
+    <td>{{ person.email }}</td>
+    <td class="num" data-label="worked">{{ worked }}</td>
+    <td class="num" data-label="due">{{ due }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Everybody has handed in {{ first|date:"F Y" }}.</p>{% endif %}
+{% endblock %}

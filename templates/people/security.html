@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Security{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Your account</h1>{% endblock %}
+{% block content %}
+{% if must_set_up %}<p class="notice">Managers need the second step here. Please switch it on now; before that you can't open any other page.</p>{% endif %}
+{% if locked_until %}<p class="hint">After too many wrong tries your account was locked until {{ locked_until|date:"Y-m-d H:i" }}.</p>{% endif %}
+<section class="card">
+  <h2>Second step when signing in</h2>
+  {% if user.second_step %}
+  <p>It is switched on: after the password we ask for a code from your phone. You have {{ spare_codes }} spare code{{ spare_codes|pluralize }} left. For new ones, switch it off and on again.</p>
+  <form method="post" action="{% url 'stop-second-step' %}" novalidate>
+    {% csrf_token %}<input type="hidden" name="username" value="{{ user.email }}" autocomplete="username">
+    {% include "field.html" with field=stop_form.password %}
+    <div class="actions"><button class="quiet" data-testid="stop-second-step">Switch off</button></div>
+  </form>
+  {% else %}
+  <p>After the password we then also ask for a code that an app on your phone shows. So nobody gets in who only knows your password.</p>
+  <form method="post" action="{% url 'set-up-second-step' %}">{% csrf_token %}<button data-testid="start-second-step">Switch on</button></form>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Password</h2>
+  <form method="post" action="{% url 'change-password' %}" novalidate>
+    {% csrf_token %}<input type="hidden" name="username" value="{{ user.email }}" autocomplete="username">
+    {% include "field.html" with field=password_form.old_password %}
+    {% include "field.html" with field=password_form.new_password %}
+    <div class="actions"><button data-testid="save-password">Change</button></div>
+  </form>
+  <p class="hint">With a new password you are signed out everywhere else.</p>
+</section>
+<section class="card">
+  <h2>Where you are signed in</h2>
+  <table class="rows">
+    <thead><tr><th>Browser</th><th>Since</th><th>Last used</th><th></th></tr></thead>
+    <tbody>
+    {% for one in sign_ins %}
+    <tr data-testid="session-row">
+      <td class="main" title="{{ one.browser }}">{{ one.name }}{% if one.here %} <span class="tag">this one</span>{% endif %}</td>
+      <td>{{ one.since|date:"Y-m-d H:i" }}</td>
+      <td>{{ one.last_used|date:"Y-m-d H:i" }}</td>
+      <td class="end"><form method="post" action="{% url 'end-session' one.pk %}">{% csrf_token %}<button class="quiet" data-testid="end-session" aria-label="Sign out in {{ one.name }}">Sign out</button></form></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Your data</h2>
+  <p>Everything that we have about you as one ZIP file, with texts in JSON and your files.</p>
+  <p><a class="button quiet" data-testid="my-data" href="{% url 'my-data' %}">Download</a></p>
+</section>
+<section class="card">
+  <h2>Delete the account</h2>
+  {% if user.is_admin %}
+  <p class="hint">The administrator can't delete their own account.</p>
+  {% else %}
+  <p>Your name and e-mail address disappear everywhere, and “former member” with a number stands there instead. {% if user.is_client %}What you have written stays.{% else %}Your open tasks belong to nobody then. Your hours stay, without the name. It isn't possible while you are the only manager of an open project or have hours that aren't approved.{% endif %} This can't be undone.</p>
+  <form method="post" action="{% url 'delete-own-account' %}" novalidate data-confirm="Delete your account for good? This can't be undone.">
+    {% csrf_token %}<input type="hidden" name="username" value="{{ user.email }}" autocomplete="username">
+    {% include "field.html" with field=delete_form.password_to_delete %}
+    <div class="actions"><button class="quiet" data-testid="delete-account">Delete my account</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

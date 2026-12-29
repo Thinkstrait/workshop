@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}All keys{% endblock %}
+{% block head %}<h1>All keys</h1>{% endblock %}
+{% block content %}
+<p class="hint">The keys that people have made for other programs. A key of a locked person doesn't work.</p>
+{% if keys %}{% include "api/key_table.html" with all=True %}{% else %}<p class="hint">There are no keys.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% comment %}A list of tasks. Needs: tasks; show_project = with the project of each task.{% endcomment %}
+<table class="rows tasks">
+  <thead><tr><th class="num">No.</th><th>Title</th>{% if show_project %}<th>Project</th>{% endif %}<th>Type</th><th>Status</th><th class="num" title="Days in the present status">Days</th><th>Priority</th><th>Assigned to</th><th>Last day</th><th class="num">Done</th></tr></thead>
+  <tbody>
+  {% for task in tasks %}
+  <tr data-testid="task-row"{% if not task.is_open %} class="closed"{% endif %}>
+    <td class="num" data-testid="number">{{ task.pk }}</td>
+    <td class="main"><a data-testid="open" href="{% url 'task' task.pk %}">{{ task.title }}</a>{% if task.check_total %} <span class="tag" title="Checklist" data-testid="check-count">{{ task.check_done }} of {{ task.check_total }}</span>{% endif %}</td>
+    {% if show_project %}<td><a class="key" href="{% url 'project' task.project.key %}" title="{{ task.project.name }}">{{ task.project.key }}</a></td>{% endif %}
+    <td>{{ task.type }}</td>
+    <td><span class="status s-{{ task.status.name|slugify }}{% if task.status.closed %} closed{% endif %}" data-testid="status">{{ task.status }}</span></td>
+    <td class="num" data-label="days in this status"><span data-testid="days">{{ task.days }}</span></td>
+    <td class="p-{{ task.priority }}">{{ task.priority }}</td>
+    <td data-testid="assignee">{{ task.given_to|default_if_none:"" }}</td>
+    <td class="day"><span data-testid="due">{{ task.due|date:"Y-m-d" }}</span>{% if task.late %} <span class="late" data-testid="late">late</span>{% endif %}</td>
+    <td class="num">{{ task.percent }} %</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>

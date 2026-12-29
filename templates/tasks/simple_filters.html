@@ -1,0 +1,11 @@
+{% comment %}The first filters of a list. Needs: form, a ListForm.{% endcomment %}
+    {% include "field.html" with field=form.status %}
+    {% include "field.html" with field=form.type %}
+    {% include "field.html" with field=form.assignee %}
+    {% include "field.html" with field=form.search class="wide" %}
+    {% if form.filter_field %}
+    {% include "field.html" with field=form.filter_field %}
+    {% include "field.html" with field=form.filter_value %}
+    {% for own, names in form.suggestions %}<datalist id="values-{{ own.pk }}" data-for="{{ own.name }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>{% endfor %}
+    {% endif %}
+    {% if form.with_inside %}{% include "check.html" with field=form.with_inside %}{% endif %}

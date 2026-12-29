@@ -1,0 +1,5 @@
+{% if data.rows %}<div class="wide-table"><table class="small-table">
+  <thead><tr>{% if not box.block.project %}<th>Project</th>{% endif %}<th class="num">Budget (€)</th><th class="num">Used (€)</th><th class="num">Forecast (€)</th><th></th></tr></thead>
+  {% for project, overview in data.rows %}<tr>{% if not box.block.project %}<th scope="row"><a href="{% url 'budget' project.key %}">{{ project.key }}</a></th>{% endif %}<td class="num" data-testid="budget">{{ overview.budget }}</td><td class="num" data-testid="used">{{ overview.used }}</td><td class="num" data-testid="forecast">{{ overview.forecast }}</td><td>{% if overview.too_much %}<span class="late">too much</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>{% else %}<p class="empty">No project has a budget yet.</p>{% endif %}

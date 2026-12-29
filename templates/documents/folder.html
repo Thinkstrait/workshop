@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{% if folder %}{{ folder.name }}{% else %}Documents{% endif %} · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="documents" %}{% endblock %}
+{% block content %}
+{% if folder %}<p class="crumbs"><a href="{% url 'documents' project.key %}">Documents</a>{% for above in folder.path %}{% if above != folder %} / <a href="{% url 'folder' project.key above.pk %}">{{ above.name }}</a>{% endif %}{% endfor %}</p>{% endif %}
+<div class="heading">
+  <h2 class="place">{% if folder %}{{ folder.name }}{% if folder.limited %} <span class="tag">only managers</span>{% endif %}{% if folder.for_clients %} <span class="tag out">for clients</span>{% endif %}{% else %}Documents{% endif %}</h2>
+  <div class="actions">
+    <a class="button quiet" href="{% url 'find-document' project.key %}">Find a document</a>
+    {% if rights.reads_all %}<a class="button quiet" href="{% url 'bin' project.key %}">Bin</a>{% endif %}
+    <a class="button quiet" data-testid="zip" href="{% if folder %}{% url 'zip' project.key folder.pk %}{% else %}{% url 'zip' project.key %}{% endif %}">All as a ZIP file</a>
+  </div>
+</div>
+
+{% if folders %}
+<ul class="folders">
+  {% for one in folders %}
+  <li data-testid="folder-row"><a data-testid="open" href="{% url 'folder' project.key one.pk %}">{{ one.name }}</a>{% if one.managers_only %} <span class="tag">only managers</span>{% endif %}{% if one.for_clients %} <span class="tag out">for clients</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if documents %}{% include "documents/rows.html" %}
+{% elif not folders %}<p class="empty">{% if rights.reads_work %}Nothing is here yet.{% else %}Nothing is here yet that has been released.{% endif %}</p>{% endif %}
+
+{% if rights.work %}
+<div class="columns below">
+<form method="post" action="{% if folder %}{% url 'upload' project.key folder.pk %}{% else %}{% url 'upload' project.key %}{% endif %}" enctype="multipart/form-data" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  <h2>New document{% if folder %} in “{{ folder.name }}”{% endif %}</h2>
+  {% include "field.html" with field=document_form.title %}
+  {% include "field.html" with field=document_form.description %}
+  {% include "field.html" with field=document_form.kind %}
+  {% include "field.html" with field=document_form.file %}
+  <div class="actions"><button data-testid="upload">Upload</button></div>
+</form>
+<div>
+<form method="post" action="{% if folder %}{% url 'add-folder' project.key folder.pk %}{% else %}{% url 'add-folder' project.key %}{% endif %}" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=new_folder_form.folder_name %}
+  {% if new_folder_form.managers_only %}{% include "check.html" with field=new_folder_form.managers_only %}{% endif %}
+  <div class="actions"><button data-testid="add-folder">Add folder</button></div>
+</form>
+{% if folder %}
+<form method="post" action="{% url 'folder' project.key folder.pk %}" novalidate autocomplete="off" class="card" id="folder-form">
+  {% csrf_token %}{{ folder_form.version }}
+  <h2>This folder</h2>
+  {% include "field.html" with field=folder_form.rename %}
+  {% include "field.html" with field=folder_form.move_to %}
+  {% if folder_form.limited %}{% include "check.html" with field=folder_form.limited %}
+  {% include "check.html" with field=folder_form.for_clients %}{% endif %}
+  <div class="actions"><button data-testid="save-folder">Save</button></div>
+</form>
+<form method="post" action="{% url 'delete-folder' project.key folder.pk %}">{% csrf_token %}<button class="quiet" data-testid="delete-folder">Put this folder in the bin</button></form>
+{% endif %}
+</div>
+</div>
+{% endif %}
+<p class="hint"><b data-testid="space-used">{{ used }}</b> of {{ project_limit }} megabytes are used by the documents of this project, with older versions and the bin.</p>
+{% endblock %}

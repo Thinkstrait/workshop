@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Backup{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Backup</h1>{% endblock %}
+{% block content %}
+<p>One file with everything: all projects, people, passwords, keys, settings, files and the protocol. People can go on working while it is made.</p>
+<p><a class="button" data-testid="backup-file" href="{% url 'backup-file' %}" download>Load the backup</a></p>
+<p>To bring it in, start Workshop with an empty data folder: the first page, “Sign up”, asks for the file.</p>
+<p class="hint">Whoever has this file can read everything and use the keys in it. Keep it as safe as the server itself.</p>
+{% endblock %}

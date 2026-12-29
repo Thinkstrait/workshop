@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Für andere Programme{% endblock %}
+{% block head %}<h1>Für andere Programme</h1>{% endblock %}
+{% block width %}guide{% endblock %}
+{% block content %}{% verbatim %}
+<p>Alles, was ein Skript braucht, um Aufgaben zu lesen und zu ändern, Stunden einzutragen und zu erfahren, was geschieht. Alle Beispiele sind für die Kommandozeile mit <code>curl</code>; setzen Sie Ihren eigenen Schlüssel, Ihre Projekte und Zahlen ein. Was Programme schicken und bekommen, ist in jeder Sprache gleich: Namen, Meldungen, Tage und Zahlen sind hier immer die englischen.</p>
+<ul class="contents">
+  <li><a href="#begin">Der Anfang: ein Schlüssel</a></li>
+  <li><a href="#rules">Was überall gleich ist</a></li>
+  <li><a href="#errors">Fehler</a></li>
+  <li><a href="#list">Aufgaben auflisten und suchen</a></li>
+  <li><a href="#task">Wie eine Aufgabe aussieht</a></li>
+  <li><a href="#read">Eine Aufgabe lesen</a></li>
+  <li><a href="#make">Eine Aufgabe anlegen</a></li>
+  <li><a href="#change">Eine Aufgabe ändern</a></li>
+  <li><a href="#delete">Eine Aufgabe löschen</a></li>
+  <li><a href="#comments">Kommentare</a></li>
+  <li><a href="#hours">Stunden</a></li>
+  <li><a href="#files">Dateien</a></li>
+  <li><a href="#others">Projekte, Personen, Meilensteine</a></li>
+  <li><a href="#hooks">Erfahren, wenn etwas geschieht</a></li>
+  <li><a href="#script">Ein ganzes Skript</a></li>
+</ul>
+
+<h2 id="begin">Der Anfang: ein Schlüssel</h2>
+{% endverbatim %}<p>Legen Sie einen auf der Seite {% if user.is_authenticated and not user.is_client %}<a href="{% url 'keys' %}">Schlüssel</a>{% else %}„Schlüssel“ an, nach dem Anmelden{% endif %}{% if user.is_authenticated and not user.is_client %} an{% endif %}. Er wird nur einmal gezeigt. Ein Schlüssel kann, was sein Besitzer in diesem Augenblick kann, und nichts sonst: weniger, wenn er nur zum Lesen oder nur für bestimmte Projekte ist. In den Beispielen stehen die Adresse und der Schlüssel in zwei Variablen:</p>
+<pre>BASE={{ base }}
+KEY=put-your-key-here</pre>
+{% verbatim %}
+<p>Jede Anfrage schickt den Schlüssel im Kopf mit:</p>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/projects"</pre>
+
+<h2 id="rules">Was überall gleich ist</h2>
+<ul>
+  <li>Was Sie schicken und was Sie bekommen, ist JSON in UTF-8. Nur Dateien werden so geschickt und empfangen, wie sie sind.</li>
+  <li>Tage schreibt man wie <code>2027-05-14</code>, Zeitpunkte wie <code>2027-05-14T07:30:00+02:00</code>. Nichts ist <code>null</code>.</li>
+  <li>Alle Regeln sind die der Seiten: wer was darf, welche Felder ausgefüllt sein müssen, welche Schritte von einem Status zum anderen möglich sind.</li>
+  <li>Ein Name, den es nicht gibt, in der Adresse oder im JSON, ist ein Fehler. So wird ein falsch geschriebener nicht übersehen.</li>
+  <li>Listen kommen in Seiten zu 50: <code>?page=2</code> ist die zweite, <code>total</code> sagt, wie viele es insgesamt sind. Hinter der letzten Seite ist die Liste leer.</li>
+  <li>Mit jedem Schlüssel sind 100 Anfragen pro Minute möglich. Jede Antwort hat im Kopf <code>X-Requests-Left</code>: So viele sind im Augenblick noch übrig. Wenn es keine mehr sind, ist die Antwort 429, und <code>Retry-After</code> in ihrem Kopf sagt, wie viele Sekunden zu warten ist.</li>
+</ul>
+
+<h2 id="errors">Fehler</h2>
+<p>Jeder Fehler hat einen Satz und das Feld, das falsch ist, wenn es um eines geht:</p>
+<pre>{"error": "The last day can't be before the first day.", "field": "due"}</pre>
+<table class="rows">
+  <thead><tr><th>Status</th><th>Bedeutung</th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td>Eine Regel ist verletzt, oder die Anfrage ist nicht zu verstehen.</td></tr>
+    <tr><td>401</td><td>Es gibt keinen Schlüssel, oder er gilt nicht: Er ist zurückgezogen, sein letzter Tag ist vorbei, oder sein Besitzer ist gesperrt.</td></tr>
+    <tr><td>403</td><td>Der Besitzer des Schlüssels darf das nicht, oder der Schlüssel ist nur zum Lesen.</td></tr>
+    <tr><td>404</td><td>Es gibt das nicht, oder der Besitzer des Schlüssels kann es nicht sehen.</td></tr>
+    <tr><td>405</td><td>Die Adresse gibt es, aber nicht mit dieser Methode.</td></tr>
+    <tr><td>409</td><td>Jemand hat die Aufgabe geändert, seit Sie sie gelesen haben. Lesen Sie sie noch einmal.</td></tr>
+    <tr><td>429</td><td>Zu viele Anfragen in dieser Minute.</td></tr>
+    <tr><td>500, 503</td><td>Hier ist etwas schiefgegangen. Nach 503 versuchen Sie es einfach noch einmal.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="list">Aufgaben auflisten und suchen</h2>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/tasks?project=HALL&amp;page=1"</pre>
+<pre>{"total": 3, "page": 1, "tasks": [{"number": 12, "version": 4, "title": "Order the beams", ...}, ...]}</pre>
+<p>Ohne Filter sind das alle Aufgaben, die Sie sehen können, auch geschlossene. Die Filter sind die der Liste, und sie lassen sich verbinden:</p>
+<table class="rows">
+  <thead><tr><th>Parameter</th><th>Nur Aufgaben</th></tr></thead>
+  <tbody>
+    <tr><td><code>project</code></td><td>des Projekts mit diesem Kürzel</td></tr>
+    <tr><td><code>with_inside=1</code></td><td>auch der Projekte in diesem Projekt</td></tr>
+    <tr><td><code>search</code></td><td>mit allen diesen Wörtern im Titel oder in der Beschreibung</td></tr>
+    <tr><td><code>status</code></td><td>mit diesem Status, etwa <code>in progress</code>; oder <code>open</code>, oder <code>all</code> (wie ohne)</td></tr>
+    <tr><td><code>type</code></td><td>von diesem Typ</td></tr>
+    <tr><td><code>assignee</code></td><td>der Person mit dieser E-Mail; oder <code>me</code>, oder <code>nobody</code></td></tr>
+    <tr><td><code>filter_field</code>, <code>filter_value</code></td><td>mit diesem Wert in einem Ihrer eigenen Felder</td></tr>
+    <tr><td><code>field_1</code>, <code>is_1</code>, <code>value_1</code></td><td>für die dieser Vergleich stimmt; auch mit 2 und 3. Felder sind <code>number</code>, <code>title</code>, <code>type</code>, <code>status</code>, <code>priority</code>, <code>assignee</code>, <code>start</code>, <code>due</code>, <code>estimate</code>, <code>percent</code>, <code>project</code> und Ihre eigenen. Vergleiche sind <code>is</code>, <code>is not</code>, <code>contains</code>, <code>is empty</code>, <code>is not empty</code>, <code>before</code>, <code>after</code>, <code>in the next days</code>, <code>more than days ago</code>, <code>at least</code>, <code>at most</code>.</td></tr>
+  </tbody>
+</table>
+<p><code>sort_1=due</code> sortiert nach einem Feld, <code>down_1=1</code> andersherum, <code>sort_2</code> und <code>down_2</code> sind für die, die gleich sind. Sonst kommen sie nach der Nummer.</p>
+<p>Die offenen Aufgaben einer Person, die nach einem Tag enden, die nächsten zuerst:</p>
+<pre>curl -G -H "Authorization: Bearer $KEY" "$BASE/api/tasks" \
+  -d project=HALL -d status=open --data-urlencode "assignee=wim@example.org" \
+  -d field_1=due -d is_1=after -d value_1=2027-05-01 -d sort_1=due</pre>
+
+<h2 id="task">Wie eine Aufgabe aussieht</h2>
+<pre>{
+  "number": 12,
+  "version": 4,
+  "project": "HALL",
+  "title": "Order the beams",
+  "description": "Oak, see #7",
+  "type": "Task",
+  "status": "in progress",
+  "priority": "high",
+  "assignee": "wim@example.org",
+  "start": "2027-05-10",
+  "due": "2027-05-14",
+  "estimate": 7.5,
+  "percent": 20,
+  "parent": 9,
+  "fields": {"Colour": "brown", "Weight": 120, "Ordered": false},
+  "reference": "ERP-4711"
+}</pre>
+<table class="rows">
+  <thead><tr><th>Name</th><th>Was es ist</th></tr></thead>
+  <tbody>
+    <tr><td><code>number</code></td><td>Die Nummer der Aufgabe, dieselbe wie auf den Seiten. Sie kann nicht geändert werden.</td></tr>
+    <tr><td><code>version</code></td><td>Steigt mit jeder Änderung. Sie schicken sie zurück, wenn Sie die Aufgabe ändern.</td></tr>
+    <tr><td><code>project</code></td><td>Das Kürzel ihres Projekts. Es kann hier nicht geändert werden.</td></tr>
+    <tr><td><code>title</code></td><td>Bis zu 250 Zeichen. Er muss da sein.</td></tr>
+    <tr><td><code>description</code></td><td>Die Beschreibung, mit Markdown.</td></tr>
+    <tr><td><code>type</code>, <code>status</code></td><td>Mit ihren (englischen) Namen, in Klein- oder Großbuchstaben.</td></tr>
+    <tr><td><code>priority</code></td><td><code>low</code>, <code>normal</code>, <code>high</code> oder <code>urgent</code>.</td></tr>
+    <tr><td><code>assignee</code></td><td>Die E-Mail der Person, oder <code>null</code>: Dann gehört sie niemandem oder einem Team. Sie können auch <code>"me"</code> schicken.</td></tr>
+    <tr><td><code>start</code>, <code>due</code></td><td>Der erste und der letzte Tag. An einem Tag, der im Projekt frei ist, beginnt die Aufgabe am nächsten Arbeitstag, oder sie endet an dem davor.</td></tr>
+    <tr><td><code>estimate</code></td><td>Die Schätzung in Stunden, eine Zahl.</td></tr>
+    <tr><td><code>percent</code></td><td>0 bis 100.</td></tr>
+    <tr><td><code>parent</code></td><td>Die Nummer der übergeordneten Aufgabe. Sobald eine Aufgabe andere unter sich hat, folgen ihre Tage, Schätzung und Prozent aus ihnen und können nicht geschickt werden.</td></tr>
+    <tr><td><code>fields</code></td><td>Ihre eigenen Felder mit ihren (englischen) Namen: Zahlen als Zahlen, Ja/Nein als <code>true</code> und <code>false</code>, alle anderen als Texte.</td></tr>
+    <tr><td><code>reference</code></td><td>Wie Ihr Programm die Aufgabe nennt. In einem Projekt gibt es sie nur einmal.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="read">Eine Aufgabe lesen</h2>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12"</pre>
+<p>Die Antwort ist die Aufgabe.</p>
+
+<h2 id="make">Eine Aufgabe anlegen</h2>
+<pre>curl -X POST -H "Authorization: Bearer $KEY" "$BASE/api/tasks" \
+  -d '{"project": "HALL", "title": "Order the beams", "due": "2027-05-14",
+       "assignee": "wim@example.org", "fields": {"Colour": "brown"},
+       "reference": "ERP-4711"}'</pre>
+<p>Nur <code>project</code> und <code>title</code> müssen da sein; das Übrige ist wie bei einer neuen Aufgabe auf der Seite. Die Antwort ist die Aufgabe, mit Status 201.</p>
+<p>Wenn die Leitung abbricht, können Sie nicht wissen, ob die Aufgabe angelegt wurde. Schicken Sie deshalb eine <code>reference</code> mit, und schicken Sie dasselbe einfach noch einmal: Hat das Projekt eine Aufgabe mit dieser Referenz, dann bekommen Sie diese, mit Status 200, und nichts wird angelegt oder geändert.</p>
+
+<h2 id="change">Eine Aufgabe ändern</h2>
+<p>Schicken Sie ihre Version und nur das, was anders werden soll:</p>
+<pre>curl -X PATCH -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12" \
+  -d '{"version": 4, "status": "done", "comment": "Delivered this morning"}'</pre>
+<p>Die Antwort ist die Aufgabe, wie sie jetzt ist, mit ihrer neuen Version. Hat sie jemand seit Version 4 geändert, dann ist die Antwort 409, und nichts wird geändert: Lesen Sie sie noch einmal, und entscheiden Sie. Sie können auch die ganze Aufgabe zurückschicken, wie Sie sie bekommen haben, mit Ihren Änderungen darin.</p>
+<p><code>comment</code> ist für den Schritt zu einem anderen Status, wo einer nötig ist. <code>skill_reason</code> ist, warum ein Manager die Aufgabe jemandem gibt, der die Fähigkeiten dafür nicht hat. Von <code>fields</code> werden nur die geändert, die Sie schicken.</p>
+
+<h2 id="delete">Eine Aufgabe löschen</h2>
+<pre>curl -X DELETE -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12"</pre>
+<p>Nur für Manager. Sie kommt in den Papierkorb des Projekts, und was unter ihr war, rückt hinauf. Mit <code>?version=4</code> wird sie nur gelöscht, wenn sie seither niemand geändert hat. Die Antwort ist <code>{"deleted": 12}</code>.</p>
+
+<h2 id="comments">Kommentare</h2>
+<pre>curl -X POST -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12/comments" \
+  -d '{"text": "The beams are here."}'</pre>
+<pre>{"id": 31, "task": 12, "author": "Wim", "email": "wim@example.org",
+ "at": "2027-05-14T07:30:00+02:00", "text": "The beams are here.", "for_client": false}</pre>
+<p>Status 201. Mit <code>"for_client": true</code> geht er auch an den Kunden hinaus. Um alle Kommentare einer Aufgabe zu lesen:</p>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12/comments"</pre>
+
+<h2 id="hours">Stunden</h2>
+<pre>curl -X POST -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12/hours" \
+  -d '{"day": "2027-05-14", "time": "7:30", "kind": "craft", "note": "Second floor"}'</pre>
+<pre>{"id": 88, "task": 12, "person": "wim@example.org", "day": "2027-05-14", "time": "7:30",
+ "hours": 7.5, "kind": "craft", "note": "Second floor"}</pre>
+<p>Status 201. <code>time</code> kann <code>"7:30"</code>, <code>7.5</code> oder <code>"450m"</code> sein. Ohne <code>kind</code> ist es die Art, die Sie bei dieser Aufgabe zuletzt hatten. Es sind die Stunden des Besitzers des Schlüssels; ein Manager kann sie mit <code>"person": "rita@example.org"</code> für andere eintragen.</p>
+
+<h2 id="files">Dateien</h2>
+<p>Die Datei selbst ist der Inhalt, ihr Name steht in der Adresse:</p>
+<pre>curl -X POST -H "Authorization: Bearer $KEY" --data-binary @plan.pdf \
+  "$BASE/api/tasks/12/files?name=plan.pdf"</pre>
+<pre>{"id": 5}</pre>
+<p>Status 201. Mit dieser Nummer bekommen Sie sie zurück:</p>
+<pre>curl -H "Authorization: Bearer $KEY" -o plan.pdf "$BASE/api/files/5"</pre>
+<p>Welche Dateien eine Aufgabe hat:</p>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/tasks/12/files"</pre>
+<pre>{"total": 1, "page": 1, "files": [{"id": 5, "task": 12, "name": "plan.pdf", "size": 48213, "at": "2027-05-14T07:30:00+02:00"}]}</pre>
+
+<h2 id="others">Projekte, Personen, Meilensteine</h2>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/projects"</pre>
+<pre>{"total": 2, "page": 1, "projects": [{"key": "HALL", "name": "Town hall", "description": "", "parent": null}, ...]}</pre>
+<p>Die, die Sie sehen können und an denen gearbeitet wird.</p>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/people"</pre>
+<pre>{"total": 9, "page": 1, "people": [{"email": "wim@example.org", "name": "Wim"}, ...]}</pre>
+<p>Für Manager alle, für andere die aus ihren Projekten. <code>?project=HALL</code> gibt nur die Mitglieder von einem.</p>
+<pre>curl -H "Authorization: Bearer $KEY" "$BASE/api/milestones?project=HALL"</pre>
+<pre>{"total": 1, "page": 1, "milestones": [{"id": 3, "project": "HALL", "name": "Roof is tight", "day": "2027-06-30",
+ "description": "", "closed": false, "closed_at": null, "amount": 12500}]}</pre>
+<p>Ohne <code>project</code> die aller Projekte. Den Betrag gibt es nur für Manager.</p>
+
+<h2 id="hooks">Erfahren, wenn etwas geschieht</h2>
+<p>Damit ein Programm nicht immer wieder fragen muss. Auf der Seite „Hooks“ gibt ein Manager eine Adresse ein und wählt die Ereignisse. Wenn eines eintritt, schicken wir ein POST mit JSON an diese Adresse:</p>
+<pre>POST /tasks HTTP/1.1
+Content-Type: application/json
+X-Signature: 5d3c0a4b...
+X-Message: 0f6c1f1e-6a0e-4f0e-9d5c-6d5f0a1b2c3d
+
+{"event": "task changed", "at": "2027-05-14T07:30:00+02:00", "task": {"number": 12, "version": 5, ...}}</pre>
+<table class="rows">
+  <thead><tr><th>Ereignis</th><th>Mit dabei ist</th></tr></thead>
+  <tbody>
+    <tr><td><code>task made</code></td><td><code>task</code>, wie oben</td></tr>
+    <tr><td><code>task changed</code></td><td><code>task</code>; auch wenn ihre Tage oder Summen aus anderen Aufgaben folgen</td></tr>
+    <tr><td><code>task closed</code></td><td><code>task</code>; wenn Sie beides gewählt haben, bekommen Sie dafür auch „task changed“</td></tr>
+    <tr><td><code>comment</code></td><td><code>comment</code>, wie oben, und darin das <code>project</code></td></tr>
+    <tr><td><code>milestone closed</code></td><td><code>milestone</code>, wie oben</td></tr>
+    <tr><td><code>invoice issued</code></td><td><code>invoice</code>: <code>number</code>, <code>project</code>, <code>date</code>, erster (<code>first</code>) und letzter (<code>last</code>) Tag, <code>client_address</code>, <code>lines</code> mit <code>text</code> und <code>amount</code>, <code>net</code>, <code>tax_percent</code>, <code>tax</code>, <code>total</code> in Euro, <code>issued_by</code>; bei einem Storno sind die Beträge negativ, und <code>cancels</code> ist die Nummer der anderen Rechnung</td></tr>
+  </tbody>
+</table>
+<p>Was man darüber wissen muss:</p>
+<ul>
+  <li>Antworten Sie innerhalb von 10 Sekunden mit einem Status von 200 bis 299. Längere Arbeit machen Sie danach. Einer Umleitung wird nicht gefolgt.</li>
+  <li>Sonst wird es nach 1, 5 und 30 Minuten noch einmal versucht und dann aufgegeben. Nach 20 Fehlern hintereinander wird der Hook abgeschaltet, und sein Besitzer bekommt eine Nachricht.</li>
+  <li>Was dieselbe Aufgabe betrifft, kommt in der Reihenfolge an, in der es geschehen ist. Nachrichten über andere Aufgaben können es überholen.</li>
+  <li>Wenn Ihre Antwort verloren geht, kommt dieselbe Nachricht zweimal. Dann ist auch ihre <code>X-Message</code> dieselbe.</li>
+</ul>
+<p><code>X-Signature</code> ist der HMAC-SHA256 des Inhalts mit dem Geheimnis, hexadezimal. Das Geheimnis wird gezeigt, wenn der Hook angelegt wird. Berechnen Sie ihn aus den Bytes, wie sie ankommen, bevor Sie das JSON lesen. In der Kommandozeile, mit dem Inhalt in einer Datei:</p>
+<pre>openssl dgst -sha256 -hmac "$SECRET" body.json</pre>
+<p>Ein Empfänger in Python, der sonst nichts braucht:</p>
+<pre>import hashlib, hmac, json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+SECRET = b"put-the-secret-here"
+
+class Receiver(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        expected = hmac.new(SECRET, body, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, self.headers.get("X-Signature", "")):
+            self.send_error(403)
+            return
+        message = json.loads(body)
+        print(message["event"], message["at"])
+        self.send_response(204)
+        self.end_headers()
+
+HTTPServer(("", 9000), Receiver).serve_forever()</pre>
+
+<h2 id="script">Ein ganzes Skript</h2>
+<p>Jede offene Aufgabe eines Projekts, die überfällig ist, bekommt die Priorität „hoch“. Es wartet, wenn es zu viele Anfragen sind, und wenn jemand schneller ist, liest es die Aufgabe noch einmal.</p>
+{% endverbatim %}<pre>import json, time, urllib.error, urllib.request
+from datetime import date
+
+BASE = "{{ base }}"
+KEY = "put-your-key-here"
+{% verbatim %}
+def ask(method, address, body=None):
+    while True:
+        request = urllib.request.Request(
+            BASE + address, method=method,
+            data=None if body is None else json.dumps(body).encode(),
+            headers={"Authorization": f"Bearer {KEY}"},
+        )
+        try:
+            with urllib.request.urlopen(request) as answer:
+                return answer.status, json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code != 429:
+                return error.code, json.load(error)
+            time.sleep(int(error.headers["Retry-After"]))
+
+page, tasks = 1, []
+while True:
+    status, found = ask("GET", f"/api/tasks?project=HALL&amp;status=open&amp;page={page}")
+    if status != 200:
+        raise SystemExit(found["error"])
+    tasks += found["tasks"]
+    if len(tasks) >= found["total"] or not found["tasks"]:
+        break
+    page += 1
+
+for task in tasks:
+    while task["due"] and task["due"] &lt; date.today().isoformat() and task["priority"] != "high":
+        status, answer = ask("PATCH", f"/api/tasks/{task['number']}",
+                             {"version": task["version"], "priority": "high"})
+        if status == 409:  # somebody was quicker
+            status, task = ask("GET", f"/api/tasks/{task['number']}")
+            continue
+        print(task["number"], answer.get("error", "is high now"))
+        break
+</pre>
+{% endverbatim %}{% endblock %}

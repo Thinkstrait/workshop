@@ -1,0 +1,40 @@
+<article class="card point{% if point.dealt_with %} dealt{% endif %}" id="point-{{ point.root }}" data-testid="point-row" data-csrf="{{ csrf_token }}">
+  <header>
+    <span class="begins" data-testid="begins">{{ row.begins }}</span>
+    <h3>{% if row.task %}<a href="{% url 'task' row.task.pk %}">{{ row.title }}</a> <span class="status s-{{ row.task.status.name|slugify }}{% if row.task.status.closed %} closed{% endif %}">{{ row.task.status }}</span>{% else %}{{ row.title }}{% endif %}</h3>
+    <span class="hint">{{ point.minutes }} minute{{ point.minutes|pluralize }}{% if point.presenter_name %}, {{ point.presenter_name }}{% endif %}{% if row.since %}, taken over from {{ row.since }}{% endif %}{% if row.then %}, when the minutes were closed: {{ row.then }}{% endif %}</span>
+    <div class="actions">
+      <label class="tick"><input type="checkbox" data-testid="dealt-with" data-url="{% url 'dealt-with' meeting.pk point.root %}" autocomplete="off"{% if point.dealt_with %} checked{% endif %}{% if not writable %} disabled{% endif %}> dealt with</label>
+      {% if writable %}
+      <form method="post" action="{% url 'point-up' meeting.pk point.root %}">{% csrf_token %}<button class="quiet" data-testid="up" aria-label="Move {{ row.title }} up"{% if forloop.first %} disabled{% endif %}>↑</button></form>
+      <a class="button quiet" data-testid="edit-point" href="{% url 'edit-point' meeting.pk point.root %}" aria-label="Change {{ row.title }}">Edit</a>
+      {% if not point.text and not row.entries %}<form method="post" action="{% url 'remove-point' meeting.pk point.root %}">{% csrf_token %}<button class="quiet" data-testid="remove-point" aria-label="Take out {{ row.title }}">Remove</button></form>{% endif %}
+      {% endif %}
+    </div>
+  </header>
+  {% if writable %}
+  {# One form, so that adding an entry doesn't lose a text that isn't saved yet. The buttons of the entries belong to the small forms below. #}
+  <form method="post" action="{% url 'write' meeting.pk point.root %}" novalidate autocomplete="off" class="writing" data-keep="Something that you have written about “{{ row.title }}” isn't saved yet. Go on and lose it?"{% if row.unsaved %} data-unsaved{% endif %}>
+    {% csrf_token %}{{ row.text_form.seen }}
+    {% if row.conflict %}<div class="field"><span class="label">The text that is there now</span><div class="their-text">{{ point.text }}</div></div>{% endif %}
+    {% include "field.html" with field=row.text_form.point_text %}
+    <div class="actions"><button data-testid="save-text">Save text</button></div>
+    {% include "meetings/entries.html" %}
+    <div class="inline new-entry">
+      {% include "field.html" with field=row.entry_form.entry_kind %}
+      {% include "field.html" with field=row.entry_form.entry_text class="wide" %}
+      {% include "field.html" with field=row.entry_form.entry_person class="for-to-do" %}
+      {% include "field.html" with field=row.entry_form.entry_due class="short-day for-to-do" %}
+      {% include "field.html" with field=row.entry_form.replaces class="short for-decision" %}
+      <button name="add_entry" value="1" data-testid="add-entry">Add entry</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="text" data-testid="point-text">{{ point.text }}</div>
+  {% include "meetings/entries.html" %}
+  {% endif %}
+  {% if rights.work %}{% for entry in row.entries %}
+  {% if entry.kind == "to do" and not entry.task_id %}<form method="post" id="task-of-{{ entry.pk }}" action="{% url 'make-task' meeting.pk entry.pk %}">{% csrf_token %}</form>{% endif %}
+  {% if writable %}<form method="post" id="without-{{ entry.pk }}" action="{% url 'remove-meeting-entry' meeting.pk entry.pk %}" data-confirm="Take out “{{ entry.text|truncatechars:80 }}”?">{% csrf_token %}</form>{% endif %}
+  {% endfor %}{% endif %}
+</article>

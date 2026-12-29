@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Roadmap · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="roadmap" %}{% endblock %}
+{% block content %}
+<div class="heading">
+  <label class="tick"><input type="checkbox" id="show-closed" data-testid="show-closed" autocomplete="off"{% if with_closed %} checked{% endif %}> Show closed milestones</label>
+  {% if rights.manage %}<a class="button quiet" href="{% url 'milestones' project.key %}">New milestone</a>{% endif %}
+</div>
+<table class="rows">
+  <thead><tr><th>Day</th><th>Milestone</th><th class="num">Open</th><th class="num">Closed</th><th>Done</th>{% if rights.reads_all %}<th class="num">Amount</th>{% endif %}</tr></thead>
+  <tbody id="milestone-rows">{% if with_closed %}{% include "milestones/rows.html" with rows=all_rows %}{% else %}{% include "milestones/rows.html" with rows=open_rows %}{% endif %}</tbody>
+</table>
+{# What the table shows when the box is ticked the other way; app.js exchanges them. #}
+<template id="other-rows">{% if with_closed %}{% include "milestones/rows.html" with rows=open_rows with_closed=False %}{% else %}{% include "milestones/rows.html" with rows=all_rows with_closed=True %}{% endif %}</template>
+{% if rights.reads_all %}
+<dl class="amounts">
+  <div><dt>Reached</dt><dd data-testid="amount-reached">{{ reached }}</dd></div>
+  <div><dt>Still to come</dt><dd data-testid="amount-to-come">{{ to_come }}</dd></div>
+</dl>
+{% endif %}
+{% if others %}
+<h2>From the projects around this one</h2>
+<ul class="plain">{% for other, linked in others %}<li>{{ other.day|date:"Y-m-d" }} {% if linked %}<a href="{% url 'milestone' other.pk %}">{{ other.name }}</a>{% else %}{{ other.name }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "hours/page.html" %}
+{% block title %}Approve{% endblock %}
+{% block name %}Months to approve{% endblock %}
+{% block content %}
+<p class="hint">{% if user.is_admin %}All months that were handed in.{% else %}Months that were handed in by people who have worked in your projects.{% endif %} After approving, nobody can change the hours any more.</p>
+{% for month in waiting %}
+<article class="card" data-testid="month-row" data-month="{{ month.first|date:'Y-m' }}">
+  <div class="heading"><h2>{{ month.user.name }}, {{ month.first|date:"F Y" }}</h2><span>{{ month.worked }} hours worked, {{ month.due }} due</span></div>
+  <details><summary>{% if user.is_admin %}The entries{% else %}The entries in your projects{% endif %}: {{ month.entries|length }}{% if month.elsewhere %}, and {{ month.elsewhere }} hours in other projects{% endif %}</summary>
+  <table class="rows">
+    <thead><tr><th>Day</th><th class="num">Hours</th><th>Task</th><th>Kind of work</th><th>Note</th></tr></thead>
+    <tbody>{% for entry in month.entries %}<tr><td class="day">{{ entry.day|date:"Y-m-d, D" }}</td><td class="num">{{ entry.time }}</td><td class="main"><a href="{% url 'task' entry.task_id %}#hours">{{ entry.task_id }} {{ entry.task.title }}</a></td><td>{{ entry.kind }}</td><td>{{ entry.note }}</td></tr>{% endfor %}</tbody>
+  </table></details>
+  <div class="judge">
+    <form method="post" action="{% url 'approve-month' month.pk %}" data-confirm="Approve {{ month.first|date:'F Y' }} of {{ month.user.name }}? Then nobody can change it any more.">{% csrf_token %}<input type="hidden" name="round" value="{{ month.round }}"><button data-testid="approve">Approve</button></form>
+    <form method="post" action="{% url 'give-back' month.pk %}" novalidate autocomplete="off" class="reason">{% csrf_token %}<input type="hidden" name="round" value="{{ month.round }}"><input data-testid="reason" name="reason" maxlength="2000" placeholder="What has to be changed?" aria-label="Reason for giving it back"{% if month.wrong %} aria-invalid="true"{% endif %}><button class="quiet" data-testid="give-back">Give back</button></form>
+  </div>
+</article>
+{% empty %}<p class="empty">There is nothing to approve at the moment.</p>
+{% endfor %}
+{% endblock %}

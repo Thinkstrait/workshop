@@ -1,0 +1,14 @@
+{% extends "clients/base.html" %}
+{% block title %}{{ one }}{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'client' %}">My projects</a> / <a href="{% url 'client-project' project.key %}">{{ project.name }}</a></p><h1>{% if is_task %}{{ one.title }}{% else %}{{ one.name }}{% endif %}</h1>{% endblock %}
+{% block content %}
+<div class="card" data-testid="{% if is_task %}task-row{% else %}milestone-row{% endif %}">
+  <div class="heading"><p class="hint first">{% if is_task %}{% if one.due %}until {{ one.due|date:"Y-m-d" }}{% endif %}{% else %}{{ one.day|date:"Y-m-d" }}{% endif %}</p> <span class="status w-{{ status|slugify }}" data-testid="status">{{ status }}</span></div>
+  {% if is_task and one.client_text %}<div class="text">{{ one.client_text }}</div>{% endif %}
+  {% if is_task %}{% include "clients/react.html" with kind="tasks" %}{% else %}{% include "clients/react.html" with kind="milestones" %}{% endif %}
+</div>
+{% include "clients/comments.html" with empty="" %}
+{% for old in refused %}
+<article class="comment" data-testid="comment-row"><header><b>{{ old.user.name }}</b> <time>{{ old.at|date:"Y-m-d H:i" }}</time> not accepted</header><div class="text">{{ old.wrong }}</div></article>
+{% endfor %}
+{% endblock %}

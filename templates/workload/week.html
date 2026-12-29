@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }}, week from {{ cell.first|date:"Y-m-d" }}{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'workload' %}">Workload</a></p>
+<h1>{{ person.name }}, {{ cell.first|date:"Y-m-d" }} to {{ cell.last|date:"Y-m-d" }}</h1>
+{% endblock %}
+{% block content %}
+<dl class="sums">
+  <div><dt>Planned</dt><dd data-testid="planned">{{ cell.planned }}</dd></div>
+  <div><dt>Possible</dt><dd data-testid="possible">{{ cell.possible }}</dd></div>
+  <div><dt>Percent</dt><dd data-testid="percent">{{ cell.percent }}</dd></div>
+  {% if cell.over %}<div><span class="late" data-testid="overload">too much</span></div>{% endif %}
+</dl>
+{% if shares %}
+<table class="rows">
+  <thead><tr><th>Task</th><th>Project</th><th>First day</th><th>Last day</th><th class="num">Hours in this week</th></tr></thead>
+  <tbody>
+  {% for row in shares %}
+  <tr data-testid="share-row">
+    {% if row.hidden %}<td class="main"><span class="hint">other work</span></td><td></td><td></td><td></td>
+    {% else %}<td class="main"><a data-testid="open" href="{% url 'task' row.task.pk %}">{{ row.task.title }}</a> <span class="hint">({{ row.task.pk }})</span></td>
+    <td>{{ row.task.project.name }}</td>
+    <td class="day">{{ row.task.start|date:"Y-m-d" }}</td>
+    <td class="day">{{ row.task.due|date:"Y-m-d" }}{% if row.task.late %} <span class="late">late</span>{% endif %}</td>{% endif %}
+    <td class="num"><span data-testid="share">{{ row.share }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nothing is planned in this week.</p>{% endif %}
+{% endblock %}

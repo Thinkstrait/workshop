@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}New task · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="new-task" %}{% endblock %}
+{% block content %}
+<h2>New task</h2>
+<form method="post" novalidate class="card">
+  {% csrf_token %}
+  {% include "tasks/fields.html" %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'project-tasks' project.key %}">Cancel</a></div>
+</form>
+{% endblock %}

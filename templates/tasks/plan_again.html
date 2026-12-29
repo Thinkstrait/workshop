@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Plan again · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="timeline" %}{% endblock %}
+{% block content %}
+<h2>Plan again</h2>
+<p class="hint">Each open task begins on a working day, as early as its first day and what it follows allow, but never earlier than now, and gets the number of working days back that it had when its days were set.</p>
+{% if stay %}<p class="hint">These stay, because their days are fixed in their present status: {{ stay }}.</p>{% endif %}
+{% if plan %}
+{% if plan.moves %}
+<p>Nothing is changed yet. This would change:</p>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Task</th><th>First day now</th><th>Last day now</th><th>New first day</th><th>New last day</th></tr></thead>
+  <tbody>
+  {% for task, move in rows %}
+  <tr data-testid="move-row" data-task="{{ task.pk }}">
+    <td class="main"><a href="{% url 'task' task.pk %}">{{ task.title }}</a> <span class="hint">{{ task.pk }}{% if task.project_id != project.pk %}, {{ task.project.name }}{% endif %}{% if move.is_parent %}, from its subtasks{% endif %}</span></td>
+    <td class="day" data-label-before="now" data-testid="old-start">{{ move.old.0|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="to" data-testid="old-end">{{ move.old.1|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="new" data-testid="new-start">{{ move.new.0|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="to" data-testid="new-end">{{ move.new.1|date:"Y-m-d" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if hidden %}<p class="hint">{% if rows %}Also {% endif %}{{ hidden }} task{{ hidden|pluralize }} in projects that you can't see, because of what {{ hidden|pluralize:"it follows,they follow" }}.</p>{% endif %}
+<form method="post" class="actions plan-actions">
+  {% csrf_token %}<input type="hidden" name="fingerprint" value="{{ plan.fingerprint }}">
+  <button data-testid="confirm">Change these dates</button> <a href="{% url 'timeline' project.key %}">Cancel</a>
+</form>
+{% else %}<p class="empty">Nothing would change: all open tasks fit the working days. <a href="{% url 'timeline' project.key %}">Back to the timeline</a></p>{% endif %}
+{% else %}<p><a href="{% url 'timeline' project.key %}">Back to the timeline</a></p>{% endif %}
+{% endblock %}

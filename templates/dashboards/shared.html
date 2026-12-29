@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Dashboard of {{ owner.name }}{% endblock %}
+{% block width %}broad{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<div class="heading"><h1>Dashboard of {{ owner.name }}</h1><button type="button" class="quiet not-printed" id="print">Print</button></div>
+<p class="hint not-printed">The figures are those that you can see. “My tasks” are yours.</p>{% endblock %}
+{% block content %}
+{% if boxes %}<div class="blocks">{% for box in boxes %}{% include "dashboards/box.html" %}{% endfor %}</div>
+{% else %}<p class="empty">There is nothing here that you can see.</p>{% endif %}
+{% endblock %}

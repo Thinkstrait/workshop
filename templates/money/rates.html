@@ -1,0 +1,31 @@
+{% extends "money/page.html" %}
+{% block title %}Rates{% endblock %}
+{% block name %}Rates{% endblock %}
+{% block content %}
+<p class="hint">What an hour of a person costs, from a day until the next rate of the person. A rate for one project goes before the general one, only in that project and not in those inside it. If you change a rate for the past, the costs change too, but not those of hours that are on an invoice.</p>
+<form method="post" action="{% url 'rates' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.person class="wide" %}
+  {% include "field.html" with field=form.rate class="short-day" %}
+  {% include "field.html" with field=form.valid_from class="short-day" %}
+  {% include "field.html" with field=form.project class="wide" %}
+  <button data-testid="save">Save rate</button>
+  <small>To correct one, enter it again with the same day.</small>
+</form>
+{% if rates %}
+<table class="rows">
+  <thead><tr><th>Person</th><th>Project</th><th>Valid from</th><th class="num">Rate per hour (€)</th><th></th></tr></thead>
+  <tbody>
+  {% for rate in rates %}
+  <tr data-testid="rate-row">
+    <td class="main">{{ rate.person }}</td>
+    <td>{% if rate.project %}<span class="key">{{ rate.project.key }}</span> {{ rate.project.name }}{% else %}all projects{% endif %}</td>
+    <td class="day" data-label-before="from">{{ rate.valid_from|date:"Y-m-d" }}{% if rate.now %} <span class="tag">valid now</span>{% endif %}</td>
+    <td class="num">{{ rate.text }}</td>
+    <td class="end"><form method="post" action="{% url 'remove-rate' rate.pk %}" data-confirm="Remove the rate {{ rate.text }} of {{ rate.person }} from {{ rate.valid_from|date:'Y-m-d' }} on? The costs are calculated again.">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ rate.text }} of {{ rate.person }} from {{ rate.valid_from|date:'Y-m-d' }} on">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No rates yet. Without one, hours cost nothing.</p>{% endif %}
+{% endblock %}

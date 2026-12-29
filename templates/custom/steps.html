@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Steps{% endblock %}
+{% block head %}<h1>Steps from one status to another</h1>{% endblock %}
+{% block content %}
+<p class="hint">As long as a type has no step here, everything is allowed. As soon as it has one, only those that are listed are possible. You as the administrator can always do everything, only a different person is demanded from you as well. The picture of it, for everybody: {% for type in types %}<a href="{% url 'way' type.name %}">{{ type.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% if steps %}
+<table class="rows">
+  <thead><tr><th>Type</th><th>From</th><th>To</th><th>Who</th><th>Needs</th><th>Does</th><th></th></tr></thead>
+  <tbody>
+  {% for step in steps %}
+  <tr data-testid="step-row">
+    <td class="main">{{ step.type }}</td>
+    <td>{{ step.old }}</td>
+    <td>{{ step.new }}</td>
+    <td>{{ step.role }}</td>
+    <td>{% if step.need_comment %}<div>a comment</div>{% endif %}{% if step.field_name %}<div>{{ step.field_shown }} filled in</div>{% endif %}{% if step.other_person %}<div>a different person</div>{% endif %}</td>
+    <td>{% if step.give %}<div>gives the task to {% if step.give_person %}{{ step.give_person.name }}{% else %}{{ step.give }}{% endif %}</div>{% endif %}{% if step.percent is not None %}<div>sets {{ step.percent }} percent</div>{% endif %}</td>
+    <td class="end"><form method="post" action="{% url 'remove-step' step.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the step from {{ step.old }} to {{ step.new }} of {{ step.type }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<h2>New step</h2>
+<form method="post" action="{% url 'steps' %}" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  <div class="grid">
+    {% include "field.html" with field=form.type %}
+    {% include "field.html" with field=form.old %}
+    {% include "field.html" with field=form.new %}
+    {% include "field.html" with field=form.role %}
+  </div>
+  <h2>What it needs</h2>
+  <div class="grid">
+    {% include "check.html" with field=form.need_comment %}
+    {% include "check.html" with field=form.other_person %}
+    {% include "field.html" with field=form.need_field %}
+  </div>
+  <h2>What it does</h2>
+  <div class="grid">
+    {% include "field.html" with field=form.give_to %}
+    {% include "field.html" with field=form.set_percent %}
+  </div>
+  <div class="actions"><button data-testid="save">Add step</button></div>
+</form>
+
+<h2 id="fixed">Fixed fields</h2>
+<p class="hint">While a task of the type is in the status, nobody can change the field, managers and you neither. Comments and files are always possible.</p>
+{% if fixed %}
+<table class="rows">
+  <thead><tr><th>Type</th><th>Status</th><th>Field</th><th></th></tr></thead>
+  <tbody>
+  {% for row in fixed %}
+  <tr data-testid="fixed-row">
+    <td class="main">{{ row.type }}</td>
+    <td>{{ row.status }}</td>
+    <td>{{ row.field_shown }}</td>
+    <td class="end"><form method="post" action="{% url 'remove-fixed' row.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="{{ row.field_shown }} of {{ row.type }} can be changed again when {{ row.status }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<form method="post" action="{% url 'fix-field' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=fixed_form.fixed_type %}
+  {% include "field.html" with field=fixed_form.fixed_status %}
+  {% include "field.html" with field=fixed_form.fixed_field %}
+  <button data-testid="save-fixed">Fix</button>
+</form>
+
+<h2 id="parent">When the last open subtask is closed</h2>
+<p class="hint">Then the task above goes to this status by itself, if somebody could take that step.</p>
+<ul class="names">{% for type in types %}{% if type.after_subtasks %}<li data-testid="parent-row">{{ type.name }}: {{ type.after_subtasks }}</li>{% endif %}{% endfor %}</ul>
+<form method="post" action="{% url 'set-parent-status' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=parent_form.parent_type %}
+  {% include "field.html" with field=parent_form.parent_status %}
+  <button data-testid="save-parent">Save</button>
+</form>
+{% endblock %}

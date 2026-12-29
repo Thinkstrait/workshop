@@ -1,0 +1,2 @@
+{% comment %}What clients have given for something that they have accepted. Needs: one, an Acceptance{% endcomment %}
+<p class="first"><b class="given-stars">{{ one.stars }} of 5 stars</b>{% if one.rated_by %} <span class="hint">by {{ one.rated_by.name }}</span>{% endif %}</p>{% if one.stars_text %}<div class="text">{{ one.stars_text }}</div>{% endif %}

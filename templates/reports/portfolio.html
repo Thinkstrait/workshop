@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Portfolio{% endblock %}
+{% block width %}broad{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}
+<div class="heading"><h1>Portfolio</h1><div class="actions not-printed">
+  <label class="tick"><input type="checkbox" id="worst-first" data-testid="worst-first" autocomplete="off"{% if worst %} checked{% endif %}> The worst first</label>
+  <button type="button" class="quiet" id="print">Print</button></div></div>
+{% endblock %}
+{% block content %}
+{% if rows %}
+<div class="wide-table">
+<table class="rows portfolio">
+  <thead><tr><th>Project</th><th>Time</th><th>Money</th><th>Quality</th><th class="num">Progress</th><th>Next milestone</th><th class="num">Stars</th><th>Last report</th></tr></thead>
+  <tbody id="portfolio">
+  {% for row, place in rows %}{% with report=row.report %}
+  <tr data-testid="project-row" data-key="{{ row.project.key }}" data-place="{{ place }}" data-worst="{{ row.worst_place }}">
+    <td class="main{% if row.depth %} depth-{% if row.depth > 6 %}6{% else %}{{ row.depth }}{% endif %}{% endif %}">{% if row.depth %}<span class="hint">↳</span> {% endif %}<span class="key">{{ row.project.key }}</span> <a href="{% url 'project' row.project.key %}">{{ row.project.name }}</a></td>
+    {% for aspect, colour, trend in row.colours %}<td data-label-before="{{ aspect }}"><span class="light {{ colour }}" data-testid="{{ aspect }}">{{ colour }}</span>{% if trend %} <span class="trend {{ trend }}" data-testid="{{ aspect }}-trend" title="Compared with the report before">{{ trend|word }}</span>{% endif %}</td>
+    {% empty %}<td class="blank"></td><td class="blank"></td><td class="blank"></td>{% endfor %}
+    <td class="num progress"><progress max="100" value="{{ row.progress }}" aria-label="Progress"></progress> <span data-testid="progress">{{ row.progress }} %</span></td>
+    <td data-label-before="next"><span data-testid="next-milestone">{% if row.milestone %}{{ row.milestone.name }}, <span class="nowrap">{{ row.milestone.day|date:"Y-m-d" }}</span>{% else %}–{% endif %}</span>{% if row.milestone.late %} <span class="late">late</span>{% endif %}</td>
+    <td class="num{% if row.stars == "–" %} blank{% endif %}" data-label-before="stars"><span data-testid="stars" title="What clients have given on average, from 1 to 5">{{ row.stars }}</span></td>
+    <td class="day">{% if report %}<a href="{% url 'report' row.project.key report.pk %}" title="Published on {{ report.published_at|date:'Y-m-d' }}"><span data-testid="age">{{ report.age }}</span> day{{ report.age|pluralize }} ago</a>{% if report.old %} <span class="danger" data-testid="old">old</span>{% endif %}{% else %}<span class="hint">no report yet</span>{% endif %}</td>
+  </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">The colours are those of the last published report, the arrows compare it with the one before. Progress and next milestone are as of today, {{ today|date:"Y-m-d" }}. A report is old after 35 days. With the worst first, projects inside others still stand under them, and a project counts as much as the worst one in it.</p>
+{% else %}<p class="empty">There are no projects that you can see yet.</p>{% endif %}
+{% endblock %}

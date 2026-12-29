@@ -1,0 +1,51 @@
+{% load static %}<!doctype html>
+{% comment %}For the client, so without the heading of the other pages. The bar at the top isn't printed. money/pdf.py makes the same as a file: change both.{% endcomment %}
+<html lang="{% lang %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+{% lang as code %}{% if code == "de" %}<script src="{% static 'de.js' %}" defer></script>{% endif %}<script src="{% static 'app.js' %}" defer></script>
+</head>
+<body class="client invoice">
+<nav class="not-printed" aria-label="This page">
+  <a href="{% url 'invoices' %}">Invoices</a>
+  <a href="{% url 'new-invoice' invoice.project.key %}">{{ invoice.project.name }}</a>
+  <span class="status i-{{ invoice.state }}" data-testid="state">{{ invoice.state }}</span>
+  {% if invoice.cancellation %}<span>cancelled by <a href="{% url 'invoice' invoice.cancellation.number %}">{{ invoice.cancellation }}</a></span>{% endif %}
+  <button type="button" class="quiet" id="print">Print</button>
+  <a class="button quiet" data-testid="pdf" href="{% url 'invoice-file' invoice.number %}" download>PDF</a>
+  {% if invoice.counts and not invoice.project.archived %}
+  <form method="post" action="{% url 'save-paid' invoice.number %}" novalidate autocomplete="off" class="paid">{% csrf_token %}<label for="{{ form.paid_on.id_for_label }}">Paid on</label> {{ form.paid_on }} <button class="quiet" data-testid="save-paid">Save</button></form>
+  <form method="post" action="{% url 'cancel-invoice' invoice.number %}" data-confirm="Cancel the invoice {{ invoice }}?{% if invoice.paid_on %} It was paid on {{ invoice.paid_on|date:'Y-m-d' }}.{% endif %} A cancellation with its own number is made, and its hours and costs are free again. This can't be undone.">{% csrf_token %}<button class="quiet" data-testid="cancel-invoice">Cancel invoice</button></form>
+  {% endif %}
+  {% language_choice %}
+</nav>
+{% if clock %}{% include "hours/bar.html" with short=True %}{% endif %}
+<main id="content">
+  <div class="not-printed">{% include "errors.html" %}{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}</div>
+  {% if invoice.client_address %}<div class="text address" data-testid="client-address">{{ invoice.client_address }}</div>{% endif %}
+  <h1>{% if invoice.cancels %}Cancellation{% else %}Invoice{% endif %} <span data-testid="invoice-number">{{ invoice.number }}</span></h1>
+  {% if invoice.cancels %}<p>This cancels the invoice <a href="{% url 'invoice' invoice.cancels.number %}">{{ invoice.cancels.number }}</a> of {{ invoice.cancels.date|date:"Y-m-d" }}.</p>{% endif %}
+  <dl class="about-invoice">
+    <div><dt>Date</dt><dd data-testid="date">{{ invoice.date|date:"Y-m-d" }}</dd></div>
+    <div><dt>Project</dt><dd>{{ invoice.project_name }}</dd></div>
+    <div><dt>Period</dt><dd>{{ invoice.first|date:"Y-m-d" }} to {{ invoice.last|date:"Y-m-d" }}</dd></div>
+  </dl>
+  <table class="bill">
+    <thead><tr><th scope="col">What</th><th scope="col">Euros</th></tr></thead>
+    <tbody>
+    {% for line in lines %}<tr data-testid="line-row"><td>{{ line.text }}</td><td data-testid="sum">{{ line.sum }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tbody class="bill-sums">
+      <tr><th scope="row">Net</th><td data-testid="net">{{ invoice.net }}</td></tr>
+      <tr><th scope="row">Tax {{ invoice.tax_text }} %</th><td data-testid="tax-sum">{{ invoice.tax_sum }}</td></tr>
+      <tr class="whole"><th scope="row">Total</th><td data-testid="total">{{ invoice.total }}</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

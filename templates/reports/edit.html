@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Report · {{ project.name }}{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}{% include "projects/head.html" with here="reports" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>{% if report.pk %}Report, <span class="status s-waiting" data-testid="state">draft</span>{% else %}New report{% endif %}</h2>
+  {% if report.pk %}<div class="actions not-printed">
+    <form method="post" action="{% url 'new-figures' project.key report.pk %}">{% csrf_token %}<button class="quiet" data-testid="new-figures">Take the figures of now</button></form>
+    <form method="post" action="{% url 'delete-report' project.key report.pk %}" data-confirm="Delete this draft?">{% csrf_token %}<button class="quiet" data-testid="delete">Delete the draft</button></form>
+  </div>{% endif %}
+</div>
+{% include "reports/figures.html" %}
+<form method="post" novalidate autocomplete="off" class="card"{% if report.pk %} data-keep="What you have typed in the report isn't saved yet, and will be lost."{% endif %}>
+  {% csrf_token %}{% if report.pk %}<input type="hidden" name="version" value="{{ report.version }}">{% endif %}
+  <div class="grid">
+    <div>{% include "field.html" with field=form.time %}<p class="hint suggested">Suggested: <b class="light {{ report.suggested_time }}" data-testid="suggested-time">{{ report.suggested_time }}</b></p></div>
+    <div>{% include "field.html" with field=form.money %}<p class="hint suggested">Suggested: <b class="light {{ report.suggested_money }}" data-testid="suggested-money">{{ report.suggested_money }}</b></p></div>
+    {% include "field.html" with field=form.quality %}
+  </div>
+  {% include "field.html" with field=form.why_better %}
+  {% include "field.html" with field=form.text %}
+  {% include "field.html" with field=form.next_steps %}
+  <div class="actions"><button data-testid="save">Save as a draft</button>
+    <button class="quiet" name="publish" value="1" data-testid="publish" data-confirm="Publish this report? After that nobody can change it any more.">Publish</button></div>
+  <p class="hint">Time is red if an open milestone is late, and yellow if one is in danger or a task is late. Money is red if the forecast is above the budget, and yellow from 90 percent of it. As long as this is a draft, only managers see it.</p>
+</form>
+{% endblock %}

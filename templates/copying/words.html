@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Words of the template{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>What stands in the brackets?</h1>{% endblock %}
+{% block content %}
+<p class="hint">In {{ source }} there are words in curly brackets. What you enter here is written everywhere instead of them.</p>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}<input type="hidden" name="{{ asked }}" value="1">
+  {% for name, value in sent %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  {% for field in form %}{% include "field.html" %}{% endfor %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My tasks{% endblock %}
+{% block head %}<h1>My tasks</h1>{% endblock %}
+{% block content %}
+{% if tasks %}{% include "tasks/table.html" with show_project=True %}
+{% else %}<p class="empty">You have nothing to do at the moment.</p>{% endif %}
+{% if team_tasks %}
+<h2>For my team</h2>
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>Title</th><th>Project</th><th>Team</th><th>Status</th><th>First day</th><th>Last day</th><th class="num">Estimate</th><th></th></tr></thead>
+  <tbody>
+  {% for task in team_tasks %}
+  <tr data-testid="team-task-row">
+    <td class="num">{{ task.pk }}</td>
+    <td class="main"><a data-testid="open" href="{% url 'task' task.pk %}">{{ task.title }}</a></td>
+    <td><a class="key" href="{% url 'project' task.project.key %}" title="{{ task.project.name }}">{{ task.project.key }}</a></td>
+    <td>{{ task.team.name }}</td>
+    <td><span class="status s-{{ task.status.name|slugify }}">{{ task.status }}</span></td>
+    <td class="day">{{ task.start|date:"Y-m-d" }}</td>
+    <td class="day">{{ task.due|date:"Y-m-d" }}{% if task.late %} <span class="late">late</span>{% endif %}</td>
+    <td class="num"{% if task.estimate is not None %} data-label="hours"{% endif %}>{{ task.estimate|default_if_none:""|floatformat:"-2" }}</td>
+    <td class="end"><div class="actions">
+      {% if task.can_take %}<form method="post" action="{% url 'take-task' task.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ task.version }}"><button data-testid="take-it" aria-label="Take “{{ task.title }}”">Take it</button></form>{% endif %}
+      {% if task.can_take and task.people is not None %}<form method="post" class="hand-out" action="{% url 'hand-out-task' task.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ task.version }}"><select name="hand_to" data-testid="hand-to" aria-label="Hand “{{ task.title }}” to" autocomplete="off"><option value="">— to whom? —</option>{% for number, name in task.people %}<option value="{{ number }}">{{ name }}</option>{% endfor %}</select><button class="quiet" data-testid="hand-out">Hand out</button></form>{% endif %}
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

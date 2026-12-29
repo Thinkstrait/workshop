@@ -1,0 +1,29 @@
+<section id="repeat">
+  <div class="heading"><h2>Comes back{% if repeat.paused %} <span class="tag">paused</span>{% endif %}</h2>
+  {% if repeat and rights.work %}<div class="actions">
+    {% if repeat.paused %}<form method="post" action="{% url 'resume-repeat' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="resume-repeat">Go on</button></form>
+    {% else %}<form method="post" action="{% url 'pause-repeat' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="pause-repeat">Pause</button></form>{% endif %}
+    <form method="post" action="{% url 'stop-repeat' task.pk %}" data-confirm="Stop this? No more tasks are made then, and those that there are stay.">{% csrf_token %}<button class="quiet" data-testid="stop-repeat">Stop</button></form>
+  </div>{% endif %}</div>
+  {% if repeat %}
+  <dl class="sums">
+    <div><dt>Next one</dt><dd data-testid="next-day">{% if next_day %}{{ next_day|date:"Y-m-d" }}{% else %}–{% endif %}</dd></div>
+    <div><dt>How</dt><dd>{{ repeat_text }}</dd></div>
+    <div><dt>Until now</dt><dd>{{ repeat.made }} task{{ repeat.made|pluralize }}{% if repeat.times %} of {{ repeat.times }}{% endif %}</dd></div>
+  </dl>
+  {% if row|length > 1 %}<p class="hint">In this row: {% for one in row %}{% if one.pk == task.pk %}{{ one.pk }}{% else %}<a href="{% url 'task' one.pk %}">{{ one.pk }}</a>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}. The next one is made from the newest.</p>{% endif %}
+  {% endif %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'save-repeat' task.pk %}" novalidate autocomplete="off" class="card inline">
+    {% csrf_token %}{{ repeat_form.repeat_version }}
+    {% include "field.html" with field=repeat_form.repeat_every class="short" %}
+    {% include "field.html" with field=repeat_form.repeat_unit %}
+    {% include "field.html" with field=repeat_form.repeat_way %}
+    {% include "field.html" with field=repeat_form.repeat_from class="short-day" %}
+    {% include "field.html" with field=repeat_form.repeat_until class="short-day" %}
+    {% include "field.html" with field=repeat_form.repeat_times class="short" %}
+    {% include "checks.html" with field=repeat_form.weekdays %}
+    <button data-testid="save-repeat">{% if repeat %}Save for the future{% else %}Let it come back{% endif %}</button>
+  </form>
+  {% endif %}
+</section>

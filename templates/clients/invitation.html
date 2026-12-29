@@ -1,0 +1,12 @@
+{% extends "clients/base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block head %}<h1>Welcome, {{ client.name }}</h1>{% endblock %}
+{% block content %}
+<p>{% if known %}You have an account already. Enter your password to come to the project “{{ project.name }}”.{% else %}Choose a password. With it and your e-mail address <b>{{ client.email }}</b> you can always sign in and see how the project “{{ project.name }}” is getting on.{% endif %}</p>
+<form method="post" novalidate class="card">
+  {% csrf_token %}<input type="hidden" name="username" value="{{ client.email }}" autocomplete="username">
+  {% include "field.html" with field=form.password %}
+  <div class="actions"><button data-testid="save">{% if known %}Go on{% else %}Save{% endif %}</button></div>
+</form>
+{% endblock %}

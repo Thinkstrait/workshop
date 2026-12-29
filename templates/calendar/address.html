@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Calendar on the phone{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'calendar' %}">My calendar</a></p><h1>Calendar on the phone</h1>{% endblock %}
+{% block content %}
+<p>Subscribe to this address in the calendar of your phone. It has your tasks, the milestones of your projects and the meetings in which you take part, unless you have said no.</p>
+<p class="card address"><a data-testid="address" href="{{ address }}">{{ address }}</a></p>
+<p class="hint">Whoever has the address can read your calendar without signing in, so keep it to yourself. If somebody else has got it, make a new one: then this one stops working, and you have to subscribe again.</p>
+<form method="post">{% csrf_token %}<button class="quiet" data-testid="new-address">Make a new address</button></form>
+{% endblock %}

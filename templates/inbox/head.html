@@ -1,0 +1,6 @@
+<h1>Inbox</h1>
+<nav class="tabs" aria-label="Inbox">
+  <a href="{% url 'inbox' %}"{% if here == "inbox" %} aria-current="page"{% endif %}>Messages</a>
+  <a href="{% url 'inbox-settings' %}"{% if here == "settings" %} aria-current="page"{% endif %}>Settings</a>
+  {% if user.is_admin %}<a href="{% url 'daily' %}"{% if here == "daily" %} aria-current="page"{% endif %}>Daily work</a>{% endif %}
+</nav>

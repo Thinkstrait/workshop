@@ -1,0 +1,7 @@
+<div class="inline">
+  {% include "field.html" with field=form.name class="wide" %}
+  {% include "field.html" with field=form.day class="short-day" %}
+</div>
+{% include "field.html" with field=form.description %}
+{% include "field.html" with field=form.amount %}
+{% include "check.html" with field=form.for_inside %}

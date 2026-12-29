@@ -1,0 +1,35 @@
+{% comment %}The heading of all pages of a project. Needs: project, rights; here = name of the page.{% endcomment %}
+<div class="heading">
+  <h1><span class="key">{{ project.key }}</span> {{ project.name }}</h1>
+  {% if rights.work and here != "new-task" %}<a class="button" href="{% url 'new-task' project.key %}">New task</a>{% endif %}
+</div>
+<nav class="tabs" aria-label="Project">
+  <a href="{% url 'project' project.key %}"{% if here == "project" %} aria-current="page"{% endif %}>Overview</a>
+  <a href="{% url 'project-tasks' project.key %}"{% if here == "tasks" %} aria-current="page"{% endif %}>Tasks</a>
+  <a href="{% url 'timeline' project.key %}"{% if here == "timeline" %} aria-current="page"{% endif %}>Timeline</a>
+  <a href="{% url 'roadmap' project.key %}"{% if here == "roadmap" %} aria-current="page"{% endif %}>Roadmap</a>
+  <a href="{% url 'project-calendar' project.key %}"{% if here == "calendar" %} aria-current="page"{% endif %}>Calendar</a>
+  <a href="{% url 'boards' project.key %}"{% if here == "boards" %} aria-current="page"{% endif %}>Boards</a>
+  <a href="{% url 'stretches' project.key %}"{% if here == "stretches" %} aria-current="page"{% endif %}>Stretches</a>
+  <a href="{% url 'documents' project.key %}"{% if here == "documents" %} aria-current="page"{% endif %}>Documents</a>
+  <a href="{% url 'wiki' project.key %}"{% if here == "wiki" %} aria-current="page"{% endif %}>Wiki</a>
+  <a href="{% url 'meetings' project.key %}"{% if here == "meetings" %} aria-current="page"{% endif %}>Meetings</a>
+  <a href="{% url 'decisions' project.key %}"{% if here == "decisions" %} aria-current="page"{% endif %}>Decisions</a>
+  <a href="{% url 'topics' project.key %}"{% if here == "topics" %} aria-current="page"{% endif %}>Topics</a>
+  <a href="{% url 'activity' project.key %}"{% if here == "activity" %} aria-current="page"{% endif %}>What's going on</a>
+  <a href="{% url 'reports' project.key %}"{% if here == "reports" %} aria-current="page"{% endif %}>Reports</a>
+  <a href="{% url 'over-time' project.key %}"{% if here == "over-time" %} aria-current="page"{% endif %}>Over time</a>
+  <a href="{% url 'how-long' project.key %}"{% if here == "how-long" %} aria-current="page"{% endif %}>How long</a>
+  <a href="{% url 'project-dashboards' project.key %}"{% if here == "dashboards" %} aria-current="page"{% endif %}>Dashboards</a>
+  <a href="{% url 'project-members' project.key %}"{% if here == "members" %} aria-current="page"{% endif %}>Members</a>
+  <a href="{% url 'answer-report' project.key %}"{% if here == "answer-report" %} aria-current="page"{% endif %}>Answer times</a>
+  {% if rights.work %}<a href="{% url 'import' project.key %}"{% if here == "import" %} aria-current="page"{% endif %}>Import</a>
+  {% endif %}{% if rights.reads_all %}<a href="{% url 'take-out' project.key %}"{% if here == "take-out" %} aria-current="page"{% endif %}>Take out</a>
+  {% if not project.is_template %}<a href="{% url 'clients' project.key %}"{% if here == "clients" %} aria-current="page"{% endif %}>Clients</a>
+  {% endif %}<a href="{% url 'costs' project.key %}"{% if here == "costs" %} aria-current="page"{% endif %}>Costs</a>
+  <a href="{% url 'budget' project.key %}"{% if here == "budget" %} aria-current="page"{% endif %}>Budget</a>
+  {% if rights.manage %}<a href="{% url 'new-invoice' project.key %}"{% if here == "new-invoice" %} aria-current="page"{% endif %}>New invoice</a>
+  {% endif %}  <a href="{% url 'project-settings' project.key %}"{% if here == "settings" %} aria-current="page"{% endif %}>Settings</a>{% endif %}
+</nav>
+{% if project.archived %}<p class="notice" data-testid="archived">This project is in the <a href="{% url 'archive' %}">archive</a> since {{ project.archived_at|date:"Y-m-d" }}. It can be read, but nothing in it can be changed.</p>
+{% elif project.is_template %}<p class="notice" data-testid="is-template">This is a <a href="{% url 'templates' %}">template</a>. New projects are made from it, and it is in no list, search or report.</p>{% endif %}

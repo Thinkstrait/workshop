@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Templates{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'projects' %}">Projects</a></p>
+<h1>Templates</h1>
+{% endblock %}
+{% block content %}
+<p class="hint">Whole projects or just a part, like “scaffolding”. {% if user.is_admin %}To make one, tick “Template” in the settings of a project. {% endif %}To put one into a project, open the tasks of that project and choose “Insert a template”.{% if not user.is_admin %} Here are the public ones, and those of which you are a member.{% endif %}</p>
+{% if templates %}
+<table class="rows">
+  <thead><tr><th>Key</th><th>Name</th><th></th></tr></thead>
+  <tbody>
+  {% for project in templates %}
+  <tr data-testid="template-row">
+    <td><span class="key">{{ project.key }}</span></td>
+    <td class="main"><a data-testid="open" href="{% url 'project' project.key %}">{{ project.name }}</a>{% if not project.public %} <span class="tag">private</span>{% endif %}</td>
+    <td class="end">{% if user.is_admin %}<a class="button quiet" href="{% url 'copy-project' %}?source={{ project.key }}" aria-label="New project from {{ project.name }}">New project from it</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no templates{% if not user.is_admin %} that you can see{% endif %} yet.</p>{% endif %}
+{% endblock %}

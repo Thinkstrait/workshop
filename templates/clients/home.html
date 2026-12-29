@@ -1,0 +1,28 @@
+{% extends "clients/base.html" %}
+{% block title %}My projects{% endblock %}
+{% block head %}<h1>Hello {{ user.name }}</h1>{% endblock %}
+{% block content %}
+<section id="waiting">
+  <h2>What's waiting for me</h2>
+  {% for one in asked %}
+  <div class="line coming" data-testid="waiting-row"><span><span class="hint">{{ one.project.name }}: your decision, please{% if one.last_day %}, until {{ one.last_day|date:"Y-m-d" }}{% endif %}</span><br><a data-testid="open" href="{% url 'client-approval' one.pk %}">{{ one.question|truncatechars:200 }}</a></span></div>
+  {% endfor %}
+  {% for project, one, is_task, name in finished %}
+  <div class="line coming" data-testid="waiting-row"><span><span class="hint">{{ project.name }}: this is finished. Is it all right?</span><br><a data-testid="open" href="{% if is_task %}{% url 'client-thing' project.key 'tasks' one.pk %}{% else %}{% url 'client-thing' project.key 'milestones' one.pk %}{% endif %}">{{ name }}</a></span></div>
+  {% endfor %}
+  {% if not asked and not finished %}<p class="empty">Nothing at the moment.</p>{% endif %}
+  {% for one, vote in answered %}<p class="hint">You have {{ vote.answer }}, and can still change that: <a href="{% url 'client-approval' one.pk %}">{{ one.question|truncatechars:200 }}</a></p>{% endfor %}
+</section>
+<section id="projects">
+  <h2>My projects</h2>
+  {% for project in projects %}
+  <div class="project-row" data-testid="project-row"><a data-testid="open" href="{% url 'client-project' project.key %}">{{ project.name }}</a>{% if project.archived %} <span class="tag">closed</span>{% endif %}</div>
+  {% empty %}<p class="empty">No project is open for you at the moment.</p>{% endfor %}
+</section>
+<section id="reports">
+  <h2>My reports</h2>
+  {% for report in reports %}
+  <div class="line" data-testid="report-row"><span><a data-testid="open" href="{% url 'client-report' report.pk %}">{{ report.title }}</a><br><span class="hint">{{ report.project.name }}, {{ report.at|date:"Y-m-d" }}</span></span> <span class="status w-{{ report.status|slugify }}" data-testid="status">{{ report.status }}</span></div>
+  {% empty %}<p class="empty">You haven't reported anything yet. {% if projects %}Open a project to do that.{% endif %}</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notices{% endblock %}
+{% block head %}<h1>Notices</h1>{% endblock %}
+{% block content %}
+<p class="hint">A notice stands on top of every page until each one has clicked it away. The members of a project are those that it has at the time, and people who sign up later see it too. So remove it when it is out of date.</p>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.text %}
+  {% include "field.html" with field=form.to_project %}
+  <div class="actions"><button data-testid="save">Show it</button></div>
+</form>
+{% for notice in all_notices %}
+<section class="card" data-testid="notice-row">
+  <div class="heading">
+    <span class="hint">{{ notice.at|date:"Y-m-d H:i" }}, {{ notice.author.name }}, for {% if notice.project %}the members of {{ notice.project.key }}{% else %}everybody{% endif %}</span>
+    <form method="post" action="{% url 'remove-notice' notice.pk %}" data-confirm="Remove this notice? Nobody sees it any more, and the list of who has read it is gone.">{% csrf_token %}<button class="quiet" data-testid="remove">Remove</button></form>
+  </div>
+  <div class="text">{{ notice.text }}</div>
+  <ul class="names seen-by">{% for person, at in notice.people %}<li data-testid="seen-row"{% if at %} class="yes"{% endif %}>{{ person.name }}: {% if at %}seen {{ at|date:"Y-m-d H:i" }}{% else %}not yet{% endif %}</li>{% endfor %}</ul>
+</section>
+{% empty %}<p class="empty">No notices yet.</p>
+{% endfor %}
+{% endblock %}

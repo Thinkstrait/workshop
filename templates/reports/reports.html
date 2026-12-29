@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ project.name }}{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}{% include "projects/head.html" with here="reports" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>Status reports</h2>
+  <div class="actions not-printed">{% if can_write %}<a class="button" data-testid="new-report" href="{% url 'new-report' project.key %}">New report</a>{% endif %}<button type="button" class="quiet" id="print">Print</button></div>
+</div>
+{% if reports %}
+<table class="rows">
+  <thead><tr><th>Day</th><th></th><th>Time</th><th>Money</th><th>Quality</th><th class="num">Progress</th><th>Written by</th></tr></thead>
+  <tbody>
+  {% for report in reports %}
+  <tr data-testid="report-row">
+    <td class="day"><a data-testid="open" href="{% url 'report' project.key report.pk %}">{% if report.is_draft %}{{ report.figures_at|date:"Y-m-d" }}{% else %}{{ report.published_at|date:"Y-m-d" }}{% endif %}</a></td>
+    <td><span class="status{% if not report.is_draft %} s-done{% else %} s-waiting{% endif %}" data-testid="state">{{ report.state }}</span></td>
+    {% for aspect, colour in report.colours %}<td data-label-before="{{ aspect }}"><span class="light {{ colour }}">{{ colour }}</span></td>{% endfor %}
+    <td class="num">{{ report.progress }} %</td>
+    <td>{{ report.written_by.name }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There is no report yet.</p>{% endif %}
+{% endblock %}

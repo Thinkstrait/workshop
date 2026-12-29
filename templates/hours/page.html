@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% comment %}What the pages about hours have in common. here: the name of the page{% endcomment %}
+{% block head %}
+<h1>{% block name %}{% endblock %}</h1>
+<nav class="tabs" aria-label="Hours">
+  <a href="{% url 'week' %}"{% if here == "week" %} aria-current="page"{% endif %}>Week</a>
+  <a href="{% url 'months' %}"{% if here == "months" %} aria-current="page"{% endif %}>Months</a>
+  <a href="{% url 'hours' %}"{% if here == "report" %} aria-current="page"{% endif %}>Report</a>
+  {% if manages %}<a href="{% url 'approve' %}"{% if here == "approve" %} aria-current="page"{% endif %}>Approve</a>
+  <a href="{% url 'missing' %}"{% if here == "missing" %} aria-current="page"{% endif %}>Not handed in</a>
+  <a href="{% url 'time-history' %}"{% if here == "history" %} aria-current="page"{% endif %}>Changes</a>{% endif %}
+  {% if user.is_admin %}<a href="{% url 'work-kinds' %}"{% if here == "kinds" %} aria-current="page"{% endif %}>Kinds of work</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Limits{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>Limits</h1>{% endblock %}
+{% block content %}
+<p class="hint">For the documents of all projects. What is already there stays, also when a limit gets smaller.</p>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.file_limit %}
+  {% include "field.html" with field=form.project_limit %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+{% endblock %}

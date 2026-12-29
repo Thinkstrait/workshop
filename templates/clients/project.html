@@ -1,0 +1,55 @@
+{% extends "clients/base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block width %}{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'client' %}">My projects</a></p><h1>{{ project.name }}</h1>{% endblock %}
+{% block content %}
+{% if project.archived %}<p class="notice">This project is closed. You can still read everything here.</p>{% endif %}
+{% if door.show_milestones %}
+<section id="milestones">
+  <h2>Milestones</h2>
+  {% for one in milestones %}
+  <div class="thing" data-testid="milestone-row">
+    <div class="line"><span><b>{{ one.name }}</b> <span class="hint">{{ one.day|date:"Y-m-d" }}</span></span> <span class="nowrap"><progress max="100" value="{{ one.percent }}" aria-label="Done"></progress> <span data-testid="percent">{{ one.percent }} %</span>{% if one.finished %} <span class="status w-done">done</span>{% endif %}</span></div>
+    {% include "clients/react.html" with kind="milestones" %}
+  </div>
+  {% empty %}<p class="empty">None yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% if door.show_tasks %}
+<section id="tasks">
+  <h2>Work</h2>
+  {% for one in tasks %}
+  <div class="thing" data-testid="task-row">
+    <div class="line"><span><a data-testid="open" href="{% url 'client-thing' project.key 'tasks' one.pk %}">{{ one.title }}</a>{% if one.client_text %}<span class="text about-thing">{{ one.client_text }}</span>{% endif %}</span> <span class="end-of-line">{% if one.due %}<span class="hint nowrap">until <span data-testid="due">{{ one.due|date:"Y-m-d" }}</span></span> {% endif %}<span class="status w-{{ one.simple|slugify }}" data-testid="status">{{ one.simple }}</span></span></div>
+    {% include "clients/react.html" with kind="tasks" %}
+  </div>
+  {% empty %}<p class="empty">Nothing yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% if door.show_documents %}
+<section id="documents">
+  <h2>Documents</h2>
+  {% for one in documents %}
+  <div class="line" data-testid="document-row"><span><b>{{ one.title }}</b> <span class="hint">{{ one.place }}, {{ one.valid.uploaded_at|date:"Y-m-d" }}, {{ one.valid.size|filesizeformat }}</span></span> <a class="button quiet" data-testid="download" href="{% url 'client-document' project.key one.pk %}" aria-label="Download {{ one.title }}">Download</a></div>
+  {% empty %}<p class="empty">None yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% if door.show_invoices %}
+<section id="invoices">
+  <h2>Invoices</h2>
+  {% for one, state in invoices %}
+  <div class="line" data-testid="invoice-row"><span><b>{{ one.number }}</b>{% if one.cancels_id %} (cancels {{ one.cancels }}){% endif %} <span class="hint">{{ one.date|date:"Y-m-d" }}</span></span> <span class="end-of-line"><span class="nowrap">{{ one.total }} €</span> <span class="status i-{{ one.state }}" data-testid="state">{{ state }}</span> <a class="button quiet" data-testid="pdf" href="{% url 'client-invoice' project.key one.number %}" aria-label="Invoice {{ one.number }} as a PDF">PDF</a></span></div>
+  {% empty %}<p class="empty">None yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% if not project.archived %}
+<section id="report">
+  <h2>Report something</h2>
+  <form method="post" action="{% url 'new-client-report' project.key %}" enctype="multipart/form-data" novalidate autocomplete="off" class="card medium">
+    {% csrf_token %}
+    {% include "clients/report_fields.html" %}
+    <div class="actions"><button data-testid="report">Send</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

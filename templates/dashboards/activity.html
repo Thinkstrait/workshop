@@ -1,0 +1,2 @@
+{% for row in data.rows %}<p class="happened"><time class="hint">{{ row.at|date:"Y-m-d H:i" }}</time><br><b>{{ row.who }}</b> {{ row.what }}: <a href="{{ row.address }}">{{ row.title }}</a>{% if not box.block.project %} <span class="key">{% if row.project %}{{ row.project.key }}{% else %}Wiki of the firm{% endif %}</span>{% endif %}</p>
+{% empty %}<p class="empty">Nothing has happened yet.</p>{% endfor %}

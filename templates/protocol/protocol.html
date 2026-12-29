@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Protocol{% endblock %}
+{% block head %}<h1>Protocol</h1>{% endblock %}
+{% block content %}
+<p class="hint">Who signed in or failed to, changed rights, rates and settings, took out data, or looked at somebody's personal data. Nobody can change or delete anything here. The newest entries come first.</p>
+<div class="heading">
+  <form method="get" class="inline" novalidate autocomplete="off">
+    {% include "field.html" with field=form.filter_day %}
+    {% include "field.html" with field=form.filter_person %}
+    {% include "field.html" with field=form.filter_kind %}
+    <button class="quiet" data-testid="find">Find</button>
+  </form>
+  <form method="post" action="{% url 'check-protocol' %}">{% csrf_token %}<button data-testid="check-protocol">Check the protocol</button></form>
+</div>
+<datalist id="names">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+{% if checked %}<div class="{% if first_wrong %}error{% else %}notice{% endif %}" role="status"><p>{% if first_wrong %}Somebody has changed the file of the protocol. This is the number of the first entry that isn't right: {% else %}Every entry is as it was written, and none is missing: the protocol is {% endif %}<b data-testid="protocol-result">{% if first_wrong %}{{ first_wrong }}{% else %}right{% endif %}</b></p></div>{% endif %}
+{% if rows %}
+<div class="wide-table">
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>When</th><th>Who</th><th>Kind</th><th>What</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="protocol-row">
+    <td class="num">{{ row.number }}</td>
+    <td class="day">{{ row.at|date:"Y-m-d H:i" }}</td>
+    <td>{{ row.person }}</td>
+    <td>{{ row.kind }}</td>
+    <td class="main">{{ row.text }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="empty">No entry fits.</p>{% endif %}
+{% if page.paginator.num_pages > 1 %}
+<div class="list-end"><span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span><nav aria-label="Pages">
+  {% if page.has_previous %}<a class="button quiet" data-testid="previous-page" href="{% url 'protocol' %}?{{ pages }}page={{ page.previous_page_number }}">‹ Newer</a>{% endif %}
+  {% if page.has_next %}<a class="button quiet" data-testid="next-page" href="{% url 'protocol' %}?{{ pages }}page={{ page.next_page_number }}">Older ›</a>{% endif %}
+</nav></div>
+{% endif %}
+{% endblock %}

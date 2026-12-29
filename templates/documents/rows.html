@@ -1,0 +1,16 @@
+{% comment %}Needs: documents from Shelf.rows. show_way: also in which folder they are; on_task: also the project if it is another one{% endcomment %}
+<table class="rows documents">
+  <thead><tr><th>Document</th>{% if show_way %}<th>Folder</th>{% endif %}<th>Kind</th><th>State</th><th>The valid one</th><th>Reserved by</th></tr></thead>
+  <tbody>
+  {% for document in documents %}
+  <tr data-testid="document-row">
+    <td class="main"><a data-testid="open" href="{% url 'document' document.pk %}">{{ document.title }}</a>{% if document.limited %} <span class="tag">only managers</span>{% endif %}{% if on_task and document.project_id != task.project_id %} <span class="hint">{{ document.project.name }}</span>{% endif %}</td>
+    {% if show_way %}<td>{% if document.way %}<a href="{% url 'folder' project.key document.folder_id %}">{{ document.way }}</a>{% else %}<span class="hint">at the top</span>{% endif %}</td>{% endif %}
+    <td>{{ document.get_kind_display }}</td>
+    <td>{% include "documents/state.html" with version=document.shown testid="state" %}</td>
+    <td class="file-name{% if not document.valid %} blank{% endif %}">{% if document.valid %}<a data-testid="valid-version" href="{% url 'download-version' document.pk document.valid.number %}">{{ document.valid.name }}</a> <span class="hint">version {{ document.valid.number }}</span>{% else %}–{% endif %}</td>
+    <td data-testid="reserved-by"{% if document.reserved_by %} data-label-before="reserved by"{% endif %}>{{ document.reserved_by.name|default:"" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>

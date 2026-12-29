@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Bin · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="documents" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'documents' project.key %}">Documents</a></p>
+<h2 class="place">Bin</h2>
+{% if things %}
+<table class="rows">
+  <thead><tr><th>What</th><th>Where it was</th><th>Deleted</th><th>Megabytes</th><th></th></tr></thead>
+  <tbody>
+  {% for thing in things %}
+  <tr data-testid="bin-row">
+    <td class="main">{% if thing.is_folder %}{{ thing.name }} <span class="tag">folder with {{ thing.count }} document{{ thing.count|pluralize }}</span>{% else %}{{ thing.title }}{% endif %}</td>
+    <td>{% if thing.above %}{{ thing.above.way }}{% if thing.above.gone %} <span class="hint">(isn't there any more)</span>{% endif %}{% else %}<span class="hint">at the top</span>{% endif %}</td>
+    <td>{{ thing.deleted_by.name }}, {{ thing.deleted_at|date:"Y-m-d H:i" }}</td>
+    <td class="num">{{ thing.size }}</td>
+    <td class="end">{% if rights.manage %}<div class="actions">
+      <form method="post" action="{% if thing.is_folder %}{% url 'bring-back-folder' project.key thing.pk %}{% else %}{% url 'bring-back-document' project.key thing.pk %}{% endif %}">{% csrf_token %}<button class="quiet" data-testid="bring-back" aria-label="Bring back {{ thing }}">Bring back</button></form>
+      <form method="post" action="{% if thing.is_folder %}{% url 'delete-for-good-folder' project.key thing.pk %}{% else %}{% url 'delete-for-good-document' project.key thing.pk %}{% endif %}" data-confirm="Delete “{{ thing }}” for good, with {% if thing.is_folder %}everything in it{% else %}all versions{% endif %}? This can't be undone.">{% csrf_token %}<button class="quiet" data-testid="delete-for-good" aria-label="Delete {{ thing }} for good">Delete for good</button></form>
+    </div>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">The bin is empty.</p>{% endif %}
+{% endblock %}

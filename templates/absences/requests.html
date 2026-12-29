@@ -1,0 +1,25 @@
+{% extends "absences/page.html" %}
+{% block title %}Holidays to approve{% endblock %}
+{% block name %}Holidays to approve{% endblock %}
+{% block content %}
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Who</th><th>Days</th><th>Left, with this one</th><th>Also away in the team then</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="absence-row">
+    <td class="main">{{ row.user.name }}</td>
+    <td>{{ row.days_text }}</td>
+    <td>{% for year in row.years %}{{ year.left }} in {{ year.number }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ row.also_away|default:"–" }}</td>
+    <td class="end"><div class="actions">
+      <form method="post" action="{% url 'approve-absence' row.pk %}">{% csrf_token %}<button data-testid="approve" aria-label="Approve {{ row.user.name }}, {{ row.days_text }}">Approve</button></form>
+      <form method="post" action="{% url 'refuse-absence' row.pk %}">{% csrf_token %}<button class="quiet" data-testid="refuse" aria-label="Refuse {{ row.user.name }}, {{ row.days_text }}">Refuse</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nothing waits for you.</p>{% endif %}
+<p class="hint">Your own holidays aren't here: somebody else has to approve them.</p>
+{% endblock %}

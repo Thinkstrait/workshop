@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}What was sent{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'hooks' %}">Messages to other systems</a></p><h1 class="address">What was sent to {{ hook.address }}</h1>{% endblock %}
+{% block content %}
+<p class="hint">The newest first; kept for 30 days.{% if not hook.is_on %} This hook is off: what is waiting is sent when you switch it on. You can still send single messages again.{% endif %}</p>
+{% if page.object_list %}
+<div class="wide-table"><table class="rows">
+  <thead><tr><th>When</th><th>Event</th><th>About</th><th>State</th><th>Answer</th><th>Attempts</th><th>Message</th><th></th></tr></thead>
+  <tbody>
+  {% for row in page.object_list %}
+  <tr data-testid="sent-row">
+    <td>{{ row.at|date:"Y-m-d H:i:s" }}</td>
+    <td data-testid="sent-event">{{ row.event }}</td>
+    <td>{{ row.about_text }}</td>
+    <td data-testid="sent-state">{{ row.state }}{% if row.state == "waiting" and row.attempts and hook.is_on %}<br><span class="hint">again at {{ row.next_at|date:"H:i:s" }}</span>{% endif %}</td>
+    <td><span data-testid="answer">{% if row.status is None %}none{% else %}{{ row.status }}{% endif %}</span>{% if row.problem %}<br><span class="hint">{{ row.problem|word }}</span>{% endif %}</td>
+    <td>{{ row.attempts }}</td>
+    <td><details><summary>show</summary><pre class="their-text">{{ row.body }}</pre></details></td>
+    <td><form method="post" action="{% url 'send-again' hook.pk row.pk %}{% if page.number > 1 %}?page={{ page.number }}{% endif %}">{% csrf_token %}<button class="quiet" data-testid="send-again">Send again</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if page.has_other_pages %}<nav class="pages" aria-label="Pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a> {% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %} <a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>{% endif %}
+{% else %}<p class="hint">Nothing was sent yet.</p>{% endif %}
+{% endblock %}

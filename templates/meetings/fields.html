@@ -1,0 +1,9 @@
+{% include "field.html" with field=form.title %}
+<div class="inline">
+  {% include "field.html" with field=form.day class="short-day" %}
+  {% include "field.html" with field=form.begin class="short" %}
+  {% include "field.html" with field=form.minutes class="short" %}
+  {% include "field.html" with field=form.place class="wide" %}
+</div>
+{% if form.people %}<div class="after">{% include "checks.html" with field=form.person %}</div>{% else %}<p class="hint">The project has no members yet who could take part.</p>{% endif %}
+{% include "field.html" with field=form.guests %}

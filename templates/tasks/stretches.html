@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Stretches · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="stretches" %}{% endblock %}
+{% block content %}
+{% if rights.manage %}
+<form method="post" action="{% url 'stretches' project.key %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  {% include "field.html" with field=form.first class="short-day" %}
+  {% include "field.html" with field=form.last class="short-day" %}
+  <button data-testid="save">Plan stretch</button>
+</form>
+{% endif %}
+<div class="heading">
+  <h2>Stretches</h2>
+  {% if running %}<div class="actions"><a class="button quiet" href="{% url 'stretch-board' project.key %}">Board of “{{ running }}”</a> <a class="button quiet" href="{% url 'stretch-days' project.key %}">Open points by day</a></div>{% endif %}
+</div>
+{% if stretches %}
+<table class="rows stretches">
+  <thead><tr><th>Name</th><th>Days</th><th></th><th class="num">Points</th><th class="num" title="Points when it was started">Planned</th><th class="num" title="Points of the tasks that were finished">Finished</th><th class="num" title="Points that came in after the start">Added</th>{% if rights.manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for stretch in stretches %}
+  <tr data-testid="stretch-row">
+    <td class="main"><b>{{ stretch.name }}</b>
+      {% if stretch.warning %}<p class="warning" data-testid="warning">More points than the average of the last stretches ({{ average }})</p>{% endif %}
+      {% if stretch.in_order %}<details><summary>{{ stretch.in_order|length }} task{{ stretch.in_order|pluralize }}</summary>
+        <ul class="plain">{% for task in stretch.in_order %}<li{% if not task.is_open %} class="closed"{% endif %}><span class="hint">{{ task.pk }}</span> <a href="{% url 'task' task.pk %}">{{ task.title }}</a> <span class="hint">{{ task.status }}{% if task.points is not None %}, {{ task.points }} point{{ task.points|pluralize }}{% endif %}</span></li>{% endfor %}</ul>
+      </details>{% endif %}
+    </td>
+    <td class="day">{{ stretch.days_text }}</td>
+    <td><span class="status{% if stretch.is_running %} s-in-progress{% elif stretch.is_finished %} s-done{% endif %}">{% if stretch.is_running %}running{% elif stretch.is_finished %}finished{% else %}planned{% endif %}</span></td>
+    <td class="num" data-label="points"><span data-testid="points-sum">{{ stretch.sum }}</span></td>
+    {% if stretch.is_finished %}
+    <td class="num" data-label="planned"><span data-testid="planned">{{ stretch.planned }}</span></td>
+    <td class="num" data-label="finished"><span data-testid="finished">{{ stretch.finished }}</span></td>
+    <td class="num" data-label="added"><span data-testid="added">{{ stretch.added }}</span></td>
+    {% else %}<td class="blank"></td><td class="blank"></td><td class="blank"></td>{% endif %}
+    {% if rights.manage %}<td class="end"><div class="actions">
+      {% if stretch.can_start %}<form method="post" action="{% url 'start-stretch' project.key stretch.pk %}">{% csrf_token %}<button data-testid="start-stretch" aria-label="Start {{ stretch.name }}">Start</button></form>{% endif %}
+      {% if stretch.can_finish %}<form method="post" action="{% url 'finish-stretch' project.key stretch.pk %}" data-confirm="Finish “{{ stretch.name }}”? What is still open goes into the next planned stretch, or to the top of the store. This can't be undone.">{% csrf_token %}<button data-testid="finish-stretch" aria-label="Finish {{ stretch.name }}">Finish</button></form>{% endif %}
+      {% if not stretch.is_finished %}<a class="button quiet" data-testid="edit" href="{% url 'stretch' project.key stretch.pk %}" aria-label="Edit {{ stretch.name }}">Edit</a>{% endif %}
+      {% if stretch.is_planned %}<form method="post" action="{% url 'delete-stretch' project.key stretch.pk %}" data-confirm="Delete the stretch “{{ stretch.name }}”? Its tasks go back into the store.">{% csrf_token %}<button class="quiet" data-testid="delete" aria-label="Delete {{ stretch.name }}">Delete</button></form>{% endif %}
+    </div></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No stretch is planned yet.</p>{% endif %}
+<p>Points finished in one stretch, average of the last three: <b data-testid="average">{{ average }}</b></p>
+
+<section id="store">
+<div class="heading"><h2>Store</h2><span class="hint">{{ store|length }} task{{ store|pluralize }}, {{ store_points }} point{{ store_points|pluralize }}</span></div>
+<p class="hint">The open tasks that are in no stretch. What comes next is at the top.</p>
+{% if store %}
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>Title</th><th>Status</th><th>Assigned to</th><th class="num">Points</th>{% if rights.work %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for task in store %}
+  <tr data-testid="store-row" id="store-{{ task.pk }}">
+    <td class="num">{{ task.pk }}</td>
+    <td class="main"><a href="{% url 'task' task.pk %}">{{ task.title }}</a></td>
+    <td><span class="status s-{{ task.status.name|slugify }}">{{ task.status }}</span></td>
+    <td>{{ task.given_to|default_if_none:"" }}</td>
+    <td class="num{% if task.points is None %} blank{% endif %}" data-label="points">{{ task.points|default_if_none:"" }}</td>
+    {% if rights.work %}<td class="end"><div class="actions">
+      <form method="post" action="{% url 'store-up' project.key task.pk %}">{% csrf_token %}<button class="quiet" data-testid="up" aria-label="Move {{ task.title }} up"{% if forloop.first %} disabled{% endif %}>Up</button></form>
+      <form method="post" action="{% url 'store-put' project.key task.pk %}" autocomplete="off" class="actions">{% csrf_token %}<input type="hidden" name="version" value="{{ task.version }}"><select name="stretch" data-testid="stretch" aria-label="Stretch for {{ task.title }}"><option value="">– stretch –</option>{% for stretch in choices %}<option value="{{ stretch.name }}">{{ stretch.name }}</option>{% endfor %}</select><button class="quiet" data-testid="save" aria-label="Save the stretch of {{ task.title }}">Save</button></form>
+    </div></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">The store is empty.</p>{% endif %}
+</section>
+{% endblock %}

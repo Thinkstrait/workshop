@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Correct a comment{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'task' task.pk %}">{{ task.pk }} {{ task.title }}</a></p><h1>Correct a comment</h1>{% endblock %}
+{% block content %}
+<form method="post" novalidate class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.comment_text %}
+  {% if for_client %}<p class="hint"><span class="tag out">for the client</span> The correction goes out as well.</p>{% endif %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'task' task.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

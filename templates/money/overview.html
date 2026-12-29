@@ -1,0 +1,25 @@
+{% comment %}Needs: overview, of a project alone or with those inside it.{% endcomment %}
+<table class="rows">
+  <thead><tr><th>Kind</th><th class="num">Budget (€)</th><th class="num">Used (€)</th><th class="num">Left (€)</th><th class="num">Used</th><th></th></tr></thead>
+  <tbody>
+  {% for row in overview.rows %}
+  <tr data-testid="kind-row" data-kind="{{ row.kind }}"{% if row.kind == "all" %} class="whole"{% endif %}>
+    <td class="main">{% if row.kind == "all" %}altogether{% else %}{{ row.kind }}{% endif %}</td>
+    <td class="num" data-label="budget"><span data-testid="budget">{{ row.budget }}</span></td>
+    <td class="num" data-label="used"><span data-testid="used">{{ row.used }}</span></td>
+    <td class="num" data-label="left"><span data-testid="left">{{ row.left }}</span></td>
+    <td class="num"><span data-testid="percent">{{ row.percent }}</span></td>
+    <td>{% if row.over %}<span class="late" data-testid="over">used up</span>{% elif row.warning %}<span class="danger" data-testid="warning">nearly used up</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>In the end</h2>
+<dl class="sums forecast">
+  <div><dt>Budget (€)</dt><dd>{{ overview.budget }}</dd></div>
+  <div><dt>Used so far (€)</dt><dd>{{ overview.used }}</dd></div>
+  <div><dt>Hours still to come (€)</dt><dd>{{ overview.to_come }}</dd></div>
+  <div><dt>Forecast (€)</dt><dd data-testid="forecast">{{ overview.forecast }}</dd></div>
+  {% if overview.planned %}<div>{% if overview.too_much %}<span class="late">{{ overview.difference }} € more than the budget</span>{% else %}<span class="hint">{{ overview.difference }} € less than the budget</span>{% endif %}</div>{% endif %}
+</dl>
+{% include "money/no_rate.html" with no_rate=overview.no_rate %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'project' project.key %}">{{ project.name }}</a> / <a href="{% url 'documents' project.key %}">Documents</a>{% for above in path %} / <a href="{% url 'folder' project.key above.pk %}">{{ above.name }}</a>{% endfor %}</p>
+<div class="heading">
+  <h1>{{ document.title }}{% if document.limited %} <span class="tag">only managers</span>{% endif %}</h1>
+  {% if rights.work %}<form method="post" action="{% url 'delete-document' document.pk %}">{% csrf_token %}<button class="quiet" data-testid="delete-document">Put in the bin</button></form>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+{% if typed %}
+<div class="card meanwhile">
+  <h2>What you had entered</h2>
+  <dl>{% for label, text in typed %}<dt>{{ label }}</dt><dd class="text">{{ text|default:"(empty)" }}</dd>{% endfor %}</dl>
+</div>
+{% endif %}
+<div class="card standing">
+  <dl class="grid">
+    <div><dt>State</dt><dd>{% include "documents/state.html" with version=document.shown testid="state" %} <span class="hint">version {{ document.shown.number }}</span></dd></div>
+    <div><dt>The valid one</dt><dd>{% if document.valid %}<a data-testid="valid-version" href="{% url 'download-version' document.pk document.valid.number %}">{{ document.valid.name }}</a> <span class="hint">version {{ document.valid.number }}</span>{% else %}<span class="hint">None has been released yet.</span>{% endif %}</dd></div>
+    <div><dt>Reserved by</dt><dd><span data-testid="reserved-by">{{ document.reserved_by.name|default:"" }}</span>{% if document.reserved_by %} <span class="hint">since {{ document.reserved_at|date:"Y-m-d H:i" }}</span>{% endif %}</dd></div>
+  </dl>
+  {% if sent_back %}<p class="sent-back"><b>Sent back by {{ sent_back.user.name }}:</b> <span class="text">{{ sent_back.reason }}</span></p>{% endif %}
+  {% if rights.work or mine and not rights.archived %}
+  <div class="steps">
+    {% if document.reserved_by %}
+    {% if mine or rights.manage %}<form method="post" action="{% url 'give-back-document' document.pk %}">{% csrf_token %}<button class="quiet" data-testid="give-back">{% if mine %}Give back{% else %}Take the reservation away{% endif %}</button></form>{% endif %}
+    {% else %}<form method="post" action="{% url 'reserve' document.pk %}">{% csrf_token %}<button class="quiet" data-testid="reserve">Reserve for me</button></form>{% endif %}
+    {% if rights.work and document.shown.state == "draft" %}
+    <form method="post" action="{% url 'hand-in-document' document.pk %}">{% csrf_token %}<input type="hidden" name="seen" value="{{ document.shown.number }} {{ document.shown.state }}"><button data-testid="hand-in">Hand in for checking</button></form>
+    {% elif rights.manage and document.shown.state == "checking" %}
+    <form method="post" action="{% url 'release' document.pk %}">{% csrf_token %}<input type="hidden" name="seen" value="{{ document.shown.number }} {{ document.shown.state }}"><button data-testid="release">Release</button></form>
+    <form method="post" action="{% url 'send-back' document.pk %}" novalidate class="back">
+      {% csrf_token %}<input type="hidden" name="seen" value="{{ document.shown.number }} {{ document.shown.state }}">
+      {% include "field.html" with field=send_back_form.reason %}
+      <button class="quiet" data-testid="send-back">Send back</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if rights.manage and own_version and document.shown.state == "checking" %}<p class="hint">You have uploaded this version yourself, so another manager has to release it or send it back.</p>{% endif %}
+  {% if document.reserved_by and not mine %}<p class="hint">Nobody else can change the document until {{ document.reserved_by.name }} gives it back, or a manager takes the reservation away.</p>{% endif %}
+  {% endif %}
+</div>
+{% if same %}<p class="notice same" data-testid="hint">The same file is somewhere else in this project, too: {% for other, number in same %}<a href="{% url 'document' other.pk %}">{{ other.title }}</a> (version {{ number }}{% if other.way %}, in {{ other.way }}{% endif %}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+
+<div class="columns">
+<div>
+{% if document.shown.picture_type %}<a class="picture" href="{% url 'picture' document.pk document.shown.number %}"><img data-testid="picture" src="{% url 'picture' document.pk document.shown.number %}" alt="{{ document.title }}"></a>{% endif %}
+
+<section id="versions">
+  <h2>Versions</h2>
+  {% for version in versions %}
+  <article class="version" data-testid="version-row">
+    <div><b>{{ version.number }}</b> <a data-testid="download" href="{% url 'download-version' document.pk version.number %}">{{ version.name }}</a> {% if version.released or version.number == document.shown.number %}{% include "documents/state.html" %}{% endif %}</div>
+    <div class="hint">{{ version.uploaded_by.name }}, {{ version.uploaded_at|date:"Y-m-d H:i" }}, {{ version.size|filesizeformat }}</div>
+    {% if version.note %}<div class="text">{{ version.note }}</div>{% endif %}
+    {% if rights.reads_work %}{% for judgement in version.judgements.all %}<div class="hint">{{ judgement.text }} by {{ judgement.user.name }}, {{ judgement.at|date:"Y-m-d H:i" }}{% if judgement.reason %}: <span class="text">{{ judgement.reason }}</span>{% endif %}</div>{% endfor %}{% endif %}
+  </article>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'add-version' document.pk %}" enctype="multipart/form-data" novalidate autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=version_form.new_file %}
+    {% include "field.html" with field=version_form.note %}
+    <div class="actions"><button data-testid="add-version">Upload new version</button></div>
+  </form>
+  {% endif %}
+</section>
+</div>
+
+<div>
+{% if rights.work %}
+<form method="post" action="{% url 'document' document.pk %}" novalidate autocomplete="off" class="card" data-keep="You have changed the document without saving it. Go on and lose those entries?"{% if form.is_bound %} data-unsaved{% endif %}>
+  {% csrf_token %}{{ form.version }}
+  {% include "field.html" with field=form.title %}
+  {% include "field.html" with field=form.description %}
+  {% include "field.html" with field=form.kind %}
+  {% include "field.html" with field=form.move_to %}
+  {% if form.still_limited %}{% include "check.html" with field=form.still_limited %}{% endif %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+{% else %}
+<dl class="card about">
+  <dt>Title</dt><dd data-testid="title">{{ document.title }}</dd>
+  <dt>Description</dt><dd class="text" data-testid="description">{{ document.description }}</dd>
+  <dt>Kind</dt><dd data-testid="kind">{{ document.get_kind_display }}</dd>
+</dl>
+{% endif %}
+
+<section id="tasks">
+  <h2>Tasks</h2>
+  {% for task in tasks %}
+  <div class="line" data-testid="task-row">
+    <span><a href="{% url 'task' task.pk %}">{{ task.title }}</a> <span class="hint">({{ task.pk }}{% if task.project_id != document.project_id %}, {{ task.project.name }}{% endif %}, {{ task.status }})</span></span>
+    {% if rights.work %}<form method="post" action="{% url 'unlink-task' document.pk task.pk %}">{% csrf_token %}<button class="quiet" data-testid="unlink" aria-label="Take out the link to {{ task.title }}">Unlink</button></form>{% endif %}
+  </div>
+  {% empty %}<p class="empty">Not linked to a task.</p>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'link-task' document.pk %}" novalidate class="inline" autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=link_form.task_number class="short-day" %}
+    <button data-testid="link-task">Link</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+</div>
+
+{% if downloads is not None %}
+<section id="downloads">
+  <h2>Downloads</h2>
+  <p class="hint">Only managers see this list.</p>
+  {% if downloads %}
+  <div class="long">
+  <table class="rows">
+    <thead><tr><th>When</th><th>Who</th><th>Version</th></tr></thead>
+    <tbody>
+    {% for download in downloads %}
+    <tr data-testid="download-row"><td class="day">{{ download.at|date:"Y-m-d H:i" }}</td><td>{{ download.user.name }}</td><td class="file-name">Version {{ download.version.number }}, {{ download.version.name }}{% if download.in_zip %} <span class="hint">in a ZIP file</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">Nobody has downloaded it yet.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

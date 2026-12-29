@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ board.name }} · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="boards" %}{% endblock %}
+{% block content %}<div class="medium">{% include "boards/form.html" with button="Save" %}</div>{% endblock %}

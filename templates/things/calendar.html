@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Calendar of the things{% endblock %}
+{% block head %}<div class="heading"><h1>Calendar of the things</h1>{% if user.is_admin %}<a class="button quiet" href="{% url 'things' %}">Edit the things</a>{% endif %}</div>{% endblock %}
+{% block content %}
+{% if to_check %}
+<div class="card">
+  <h2>To be checked</h2>
+  <p class="hint">These tasks have moved, but on their new days the thing wasn't free. The reservations are still on the old days.</p>
+  <ul>{% for one in to_check %}<li>{{ one.thing }}, {{ one.days_text }}: <a href="{% url 'task' one.task_id %}#reservations">{{ one.task.title }}</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="heading">
+  <h2>{{ first|date:"F Y" }}</h2>
+  <div class="actions">
+    {% if previous %}<a class="button quiet" data-testid="previous-month" href="{% url 'things-calendar' %}?month={{ previous }}">‹ Previous</a>{% endif %}
+    <a class="button quiet" href="{% url 'things-calendar' %}">Today</a>
+    {% if next %}<a class="button quiet" data-testid="next-month" href="{% url 'things-calendar' %}?month={{ next }}">Next ›</a>{% endif %}
+  </div>
+</div>
+<div class="month">
+  <div class="week weekdays" aria-hidden="true">{% for name in weekdays %}<span>{{ name }}</span>{% endfor %}</div>
+  {% for week in weeks %}<div class="week">
+    {% for day in week %}{% if day %}
+    <div class="day-box{% if day.free %} free{% endif %}{% if day.today %} today{% endif %}" data-testid="day" data-day="{{ day.day|date:'Y-m-d' }}">
+      <div class="day-head"><b>{{ day.day.day }}</b><span class="weekday">{{ day.day|date:"l" }}</span>{% if day.holiday %} <span class="holiday">{{ day.holiday }}</span>{% endif %}</div>
+      {% for one in day.reservations %}{% if one.hidden %}
+      <span class="entry" data-testid="reservation"><b>{{ one.thing }}</b>: other work</span>
+      {% else %}
+      <a class="entry{% if one.to_check %} overdue{% endif %}" data-testid="reservation" href="{% url 'task' one.task_id %}#reservations" title="{{ one.thing }}, {{ one.days_text }}&#10;{{ one.task.title }}"><b>{{ one.thing }}</b>: {{ one.task.title }}{% if one.to_check %} (to be checked){% endif %}</a>
+      {% endif %}{% endfor %}
+    </div>
+    {% else %}<div class="day-box none"></div>{% endif %}{% endfor %}
+  </div>{% endfor %}
+</div>
+{% if things %}<p class="hint">What there is: {% for thing in things %}{{ thing.how_many }} × {{ thing }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% else %}<p class="empty">There are no things yet that could be reserved.{% if user.is_admin %} <a href="{% url 'things' %}">Add some</a>.{% endif %}</p>{% endif %}
+{% endblock %}

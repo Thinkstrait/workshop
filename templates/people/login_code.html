@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Second step{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block head %}<h1>Second step</h1>{% endblock %}
+{% block content %}
+<form method="post" novalidate class="card" autocomplete="off">
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+    {{ form.code }}
+    <small>The six digits that the app on your phone shows now, or one of your spare codes.</small>
+  </div>
+  <div class="actions"><button data-testid="login">Sign in</button></div>
+</form>
+<p class="hint">If you have neither the phone nor a spare code, the administrator can switch off the second step for you.</p>
+<p><a href="{% url 'login' %}">Sign in as somebody else</a></p>
+{% endblock %}

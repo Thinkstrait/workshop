@@ -1,0 +1,26 @@
+{% comment %}Accepting something that is finished, or not, and then the stars. Needs: one (with .finished and
+.acceptance), project, kind (tasks or milestones).{% endcomment %}
+{% if one.finished %}<div class="react">
+{% if one.acceptance.accepted %}
+  <p class="first hint" data-testid="accepted">{{ one.acceptance.text }}</p>
+  {% if one.acceptance.stars %}{% include "clients/stars.html" with one=one.acceptance %}
+  {% elif not project.archived %}
+  <form method="post" action="{% url 'client-act' project.key kind one.pk 'rate' %}" novalidate autocomplete="off" class="inline">
+    {% csrf_token %}
+    <label class="field short"><span>Stars, 1 to 5</span><input type="number" name="stars" min="1" max="5" step="1" data-testid="stars"></label>
+    <label class="field wide"><span>What do you want to say about it?</span><input name="stars_text" maxlength="5000" data-testid="stars-text"></label>
+    <button data-testid="rate">Give stars</button>
+  </form>
+  {% endif %}
+{% elif not project.archived %}
+  <p class="first hint">This is finished. Is it all right? If you say nothing for 14 days, it counts as accepted.</p>
+  <div class="judge">
+  <form method="post" action="{% url 'client-act' project.key kind one.pk 'accept' %}">{% csrf_token %}<button data-testid="accept">Accept</button></form>
+  <form method="post" action="{% url 'client-act' project.key kind one.pk 'not-accept' %}" novalidate autocomplete="off" class="refusing">
+    {% csrf_token %}
+    <input name="what_is_wrong" maxlength="5000" data-testid="what-is-wrong" aria-label="What is wrong?" placeholder="What is wrong?">
+    <button class="quiet" data-testid="not-accept">Don't accept</button>
+  </form>
+  </div>
+{% endif %}
+</div>{% endif %}

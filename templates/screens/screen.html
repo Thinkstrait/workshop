@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="{% lang %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<noscript><meta http-equiv="refresh" content="60"></noscript>
+<title>{{ title }}</title>
+<link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+<script src="{% static 'screen.js' %}" defer></script>
+</head>
+<body class="hall" data-gone="There is nothing to see here any more.">
+<p class="notice warning" id="old" hidden>Not up to date: the server doesn't answer. It is tried again every minute.</p>
+<main class="broad" id="screen" data-testid="screen">
+<div class="heading"><h1>{{ title }}</h1><span class="hint">as of <time data-testid="as-of" datetime="{{ now|date:'c' }}">{{ now|date:"Y-m-d H:i:s" }}</time></span></div>
+{{ content }}
+</main>
+{% language_choice %}
+</body>
+</html>

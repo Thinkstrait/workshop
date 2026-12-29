@@ -1,0 +1,8 @@
+{% extends "clients/base.html" %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'client' %}">My projects</a> / <a href="{% url 'client-project' project.key %}">{{ project.name }}</a></p><h1>{{ report.title }}</h1>{% endblock %}
+{% block content %}
+{% include "clients/react.html" with kind="tasks" %}
+{% url 'answer-client-report' report.pk as answer_to %}
+{% include "clients/conversation.html" %}
+{% endblock %}

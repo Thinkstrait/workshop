@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Import · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="import" %}{% endblock %}
+{% block content %}
+<h2>{{ found.name }}, {{ lines }} line{{ lines|pluralize }}</h2>
+<form method="post" class="card" novalidate autocomplete="off">
+  {% csrf_token %}
+  <table class="rows">
+    <thead><tr><th>Column in the file</th><th>For example</th><th>Is the field</th></tr></thead>
+    <tbody>
+    {% for column in columns %}
+    <tr data-testid="column-row">
+      <td class="main" data-testid="heading">{{ column.heading }}</td>
+      <td class="hint">{{ column.examples|join:" · " }}</td>
+      <td><select name="{{ column.name }}" data-testid="field" aria-label="Field for {{ column.heading }}">{% for value, label in labels %}<option value="{{ value }}"{% if value == column.chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">A line whose number, or whose reference, belongs to a task of this project changes that task. All others are new tasks. Parents are found by reference, also in this file, or by number. People are found by e-mail or name.</p>
+  <div class="field check"><input type="checkbox" name="skip_errors" id="skip-errors" data-testid="skip-errors"{% if skip %} checked{% endif %}> <label for="skip-errors">Leave out lines with errors, and bring in all others</label></div>
+  <button data-testid="check" name="check" value="1"{% if result %} class="quiet"{% endif %}>Check</button>
+  {% if result %}
+  <h3>What would happen</h3>
+  <div class="numbers">
+    <div><strong data-testid="new-count">{{ result.new }}</strong><span>new</span></div>
+    <div><strong data-testid="changed-count">{{ result.changed }}</strong><span>changed</span></div>
+    <div><strong data-testid="unchanged-count">{{ result.unchanged }}</strong><span>as they are already</span></div>
+    <div><strong data-testid="error-count">{{ bad_lines }}</strong><span>line{{ bad_lines|pluralize }} with errors</span></div>
+  </div>
+  {% if result.moved %}<p class="hint">{{ result.moved }} other task{{ result.moved|pluralize }} would move, because {{ result.moved|pluralize:"it follows,they follow" }}.</p>{% endif %}
+  {% if result.not_taken %}<p class="hint">First and last day, hours and percent of tasks with subtasks are calculated, so they aren't taken from line{{ result.not_taken|length|pluralize }} {{ result.not_taken|slice:":20"|join:", " }}{% if result.not_taken|length > 20 %} …{% endif %}.</p>{% endif %}
+  {% if errors %}
+  <table class="rows">
+    <thead><tr><th>Line</th><th>What is wrong</th></tr></thead>
+    <tbody>{% for line, reason in errors %}<tr data-testid="error-row"><td data-testid="line">{{ line }}</td><td class="main" data-testid="reason">{{ reason }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if more_errors %}<p class="hint">And {{ more_errors }} more.</p>{% endif %}
+  {% endif %}
+  <input type="hidden" name="seen" value="{{ seen }}" autocomplete="off">
+  <button data-testid="import" name="import" value="1">Bring in</button>
+  {% endif %}
+</form>
+<p><a href="{% url 'import' project.key %}">Take another file</a></p>
+{% endblock %}

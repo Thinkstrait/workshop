@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block width %}broad{% endblock %}
+{% block scripts %}<script src="{% static 'dashboard.js' %}" defer></script>{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<div class="heading"><h1>Dashboard</h1><button type="button" class="quiet not-printed" id="print">Print</button></div>{% endblock %}
+{% block content %}
+{% if boxes %}
+<div class="blocks" id="blocks" data-csrf="{{ csrf_token }}">
+  {% for box in boxes %}{% include "dashboards/box.html" with own=True %}{% endfor %}
+</div>
+<p class="hint not-printed">Drag a block with the mouse onto another one to place it before that one, or below all of them to place it at the end. With the keyboard: Shift and an arrow key moves the block that has the focus.</p>
+{% else %}<p class="empty">There is nothing on your dashboard yet. Choose the first block here.</p>{% endif %}
+{% if left_out %}
+<div class="card not-printed" data-testid="left-out">
+  <p class="first">You can't see everything here any more, so this is left out:</p>
+  {% for block in left_out %}<div class="line"><span>{{ block.kind }}</span><form method="post" action="{% url 'remove-block' block.pk %}">{% csrf_token %}<button class="quiet">Remove</button></form></div>{% endfor %}
+</div>
+{% endif %}
+<div class="not-printed">
+<form method="post" action="{% url 'add-block' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.block %}
+  {% include "field.html" with field=form.block_project %}
+  {% include "field.html" with field=form.block_view %}
+  <button data-testid="add-block">Add the block</button>
+</form>
+<form method="post" action="{% url 'share-dashboard' %}" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=share_form.share_with %}
+  <datalist id="own-projects">{% for project in share_form.projects %}<option value="{{ project.key }}">{{ project.name }}</option>{% endfor %}</datalist>
+  <button class="quiet" data-testid="share">Share</button>
+  <small>Everybody who sees the project can then look at it, with their own rights: a block that somebody may not see is left out.</small>
+</form>
+{% if shares %}<h2>Shared with</h2>{% for project in shares %}<div class="line" data-testid="share-row"><span><a href="{% url 'project-dashboards' project.key %}">{{ project }}</a></span><form method="post" action="{% url 'unshare-dashboard' project.key %}">{% csrf_token %}<button class="quiet" data-testid="unshare" aria-label="Don't share it with {{ project.key }} any more">Don't share any more</button></form></div>{% endfor %}{% endif %}
+</div>
+{% endblock %}

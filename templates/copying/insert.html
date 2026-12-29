@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Insert a template · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="insert" %}{% endblock %}
+{% block content %}
+<h2 class="place">Insert a template</h2>
+<p class="hint">Puts all tasks of a <a href="{% url 'templates' %}">template</a> into this project, like the eight tasks for a scaffolding.</p>
+{% if any_templates %}
+<form method="post" action="{% url 'insert-template' project.key %}" novalidate autocomplete="off" class="card medium">
+  {% csrf_token %}
+  {% include "field.html" with field=form.source %}
+  {% include "field.html" with field=form.under %}
+  {% include "field.html" with field=form.first_day %}
+  <div class="actions"><button data-testid="save">Insert</button> <a href="{% url 'project-tasks' project.key %}">Cancel</a></div>
+</form>
+{% else %}<p class="empty">There is no template that you can see yet. The administrator makes one by ticking “Template” in the settings of a project.</p>{% endif %}
+{% endblock %}

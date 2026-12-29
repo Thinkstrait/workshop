@@ -1,0 +1,5 @@
+{% include "field.html" with field=form.day class="short-day" %}
+{% include "field.html" with field=form.time class="short" %}
+{% include "field.html" with field=form.work_kind %}
+{% if form.for_person %}{% include "field.html" with field=form.for_person %}{% endif %}
+{% include "field.html" with field=form.note class="wide" %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Keep{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<h1>How long finished projects are kept</h1>{% endblock %}
+{% block content %}
+<p>After some years in the archive a project loses its comments, its files and the persons in it. Tasks, days, hours, costs and invoices stay.</p>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.years %}
+  {% include "field.html" with field=form.except %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+<p class="hint">Every day we look whose time is over. You get a message then, and {{ days_before }} days later it is removed by itself. You can also do it here at once.</p>
+<form method="get"><button class="quiet" name="show" value="1" data-testid="show-what-goes">Show what goes</button></form>
+{% if show %}
+<section aria-label="What goes">
+<h2>What goes</h2>
+{% if rows %}
+<form method="post" action="{% url 'remove-now' %}" data-confirm="Remove the comments, files and persons of these projects for good? This can't be undone.">
+  {% csrf_token %}
+  <table class="rows">
+    <thead><tr><th>Project</th><th>In the archive since</th><th class="num">Comments</th><th class="num">Files</th><th class="num">Persons</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+    <tr data-testid="goes-row">
+      <td class="main"><input type="hidden" name="project" value="{{ row.project.pk }}"><span class="key">{{ row.project.key }}</span> <a href="{% url 'project' row.project.key %}">{{ row.project.name }}</a></td>
+      <td>{{ row.project.archived_at|date:"Y-m-d" }}</td>
+      <td class="num">{{ row.comments }}</td>
+      <td class="num">{{ row.files }}</td>
+      <td class="num">{{ row.persons }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="actions"><button data-testid="remove-now">Remove now</button></div>
+</form>
+{% else %}<p class="empty">{% if rule.years is None %}Nothing: no number of years is set.{% else %}Nothing: no project has been in the archive that long, or everything is removed already.{% endif %}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

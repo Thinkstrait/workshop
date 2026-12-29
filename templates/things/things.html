@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Things{% endblock %}
+{% block head %}<div class="heading"><h1>Things</h1><a class="button quiet" href="{% url 'things-calendar' %}">Calendar of the things</a></div>{% endblock %}
+{% block content %}
+<p class="hint">What can be reserved for a task, on the page of the task: a crane, vans, scaffolding. On no day more of them can be reserved than there are.</p>
+{% if things %}
+<table class="rows">
+  <thead><tr><th>Thing</th><th class="num">How many</th></tr></thead>
+  <tbody>
+  {% for thing in things %}
+  <tr data-testid="thing-row"><td class="main">{{ thing }}</td><td class="num">{{ thing.how_many }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<form method="post" action="{% url 'things' %}" novalidate class="card inline" autocomplete="off">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  {% include "field.html" with field=form.how_many class="short" %}
+  <button data-testid="save">Save</button>
+  <small>To change how many there are, enter the same name again; 0 if there is none any more.</small>
+</form>
+{% endblock %}

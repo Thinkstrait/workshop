@@ -1,0 +1,17 @@
+{% comment %}Milestones in the roadmap. Needs: rows, rights.{% endcomment %}
+{% for row in rows %}{% with milestone=row.milestone state=row.state %}
+<tr data-testid="milestone-row"{% if milestone.closed %} class="closed"{% endif %}>
+  <td class="day"><span data-testid="day">{{ milestone.day|date:"Y-m-d" }}</span>{% if milestone.late %} <span class="late" data-testid="late">late</span>{% endif %}</td>
+  <td class="main">
+    <a data-testid="open" href="{% url 'milestone' milestone.pk %}">{{ milestone.name }}</a>{% if milestone.closed %} <span class="status closed">closed</span>{% endif %}
+    {% if milestone.description %}<div class="text" data-testid="description">{{ milestone.description }}</div>{% endif %}
+    {% include "milestones/danger.html" with late_tasks=row.late_tasks %}
+  </td>
+  <td class="num" data-label="open"><span data-testid="open-count">{{ state.open }}</span></td>
+  <td class="num" data-label="closed"><span data-testid="closed-count">{{ state.closed }}</span></td>
+  <td class="progress"><progress max="100" value="{{ state.percent }}" aria-label="Done"></progress> <span data-testid="percent">{{ state.percent }} %</span></td>
+  {% if rights.reads_all %}<td class="num{% if milestone.amount is None %} blank{% endif %}">{% if milestone.amount is not None %}<span data-testid="amount">{{ milestone.amount_text }}</span>{% endif %}</td>{% endif %}
+</tr>
+{% endwith %}{% empty %}
+<tr><td class="empty" colspan="6">No {% if not with_closed %}open {% endif %}milestones.</td></tr>
+{% endfor %}

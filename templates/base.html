@@ -1,0 +1,80 @@
+{% load static %}<!doctype html>
+<html lang="{% lang %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Workshop</title>
+{% block robots %}{% endblock %}<link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+{% lang as code %}{% if code == "de" %}<script src="{% static 'de.js' %}" defer></script>{% endif %}<script src="{% static 'app.js' %}" defer></script>{% block scripts %}{% endblock %}
+</head>
+<body class="{% block body %}{% endblock %}">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+{% block nav %}
+  <a class="brand" href="/">Workshop</a>
+  {% if user.is_client %}
+  <nav aria-label="Main"><a href="{% url 'client' %}">My projects</a></nav>
+  <form class="who" method="post" action="{% url 'logout' %}">{% csrf_token %}<a href="{% url 'security' %}" title="Password, second step and sessions">{{ user.name }}</a> <button class="quiet" data-testid="logout">Sign out</button></form>
+  {% elif user.is_authenticated %}
+  <nav aria-label="Main">
+    <a href="{% url 'my-tasks' %}"{% if request.path == '/my-tasks' %} aria-current="page"{% endif %}>My tasks</a>
+    <a href="{% url 'inbox' %}"{% if request.path == '/inbox' or request.path == '/inbox-settings' %} aria-current="page"{% endif %}>Inbox <span class="count{% if not unread_count %} none{% endif %}" data-testid="unread-count" title="Unread messages">{{ unread_count }}</span></a>
+    <a href="{% url 'all-tasks' %}"{% if request.path == '/tasks' %} aria-current="page"{% endif %}>All tasks</a>
+    <a href="{% url 'week' %}"{% if manages is not None %} aria-current="page"{% endif %}>Hours</a>
+    <a href="{% url 'projects' %}"{% if request.path == '/projects' %} aria-current="page"{% endif %}>Projects</a>
+    <a href="{% url 'portfolio' %}"{% if request.path == '/portfolio' %} aria-current="page"{% endif %}>Portfolio</a>
+    <a href="{% url 'dashboard' %}"{% if request.path == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{% url 'table' %}"{% if request.path|slice:":6" == '/table' %} aria-current="page"{% endif %}>Table</a>
+    <a href="{% url 'timelines' %}"{% if request.path == '/timeline' %} aria-current="page"{% endif %}>Timeline</a>
+    <a href="{% url 'calendar' %}"{% if request.path == '/calendar' %} aria-current="page"{% endif %}>Calendar</a>
+    <a href="{% url 'workload' %}"{% if request.path|slice:":9" == '/workload' %} aria-current="page"{% endif %}>Workload</a>
+    <a href="{% url 'absences' %}"{% if request.path == '/absences' or request.path == '/absence-requests' or request.path == '/away' %} aria-current="page"{% endif %}>Absences</a>
+    <a href="{% url 'things-calendar' %}"{% if request.path|slice:":7" == '/things' %} aria-current="page"{% endif %}>Things</a>
+    <a href="{% url 'all-activity' %}"{% if request.path == '/activity' %} aria-current="page"{% endif %}>What's going on</a>
+    <a href="{% url 'wiki' %}"{% if request.path|slice:":5" == '/wiki' or request.path == '/new-page' %} aria-current="page"{% endif %}>Wiki</a>
+    {% if sees_money %}<a href="{% url 'money' %}"{% if request.path == '/money' or request.path == '/invoices' or request.path == '/rates' %} aria-current="page"{% endif %}>Money</a>{% endif %}
+    <a href="{% url 'screens' %}"{% if request.path == '/screens' %} aria-current="page"{% endif %}>Screens</a>
+    <a href="{% url 'keys' %}"{% if request.path == '/keys' or request.path == '/api-help' %} aria-current="page"{% endif %}>Keys</a>
+    {% if sees_money %}<a href="{% url 'hooks' %}"{% if request.path|slice:":6" == '/hooks' %} aria-current="page"{% endif %}>Hooks</a>{% endif %}
+    <a href="{% url 'search' %}"{% if request.path == '/search' %} aria-current="page"{% endif %}>Search</a>
+    {% if user.is_admin %}<a href="{% url 'people' %}"{% if request.path == '/people' %} aria-current="page"{% endif %}>People</a>
+    <a href="{% url 'teams' %}"{% if request.path|slice:":6" == '/teams' %} aria-current="page"{% endif %}>Teams</a>
+    <a href="{% url 'skills' %}"{% if request.path|slice:":7" == '/skills' %} aria-current="page"{% endif %}>Skills</a>
+    <a href="{% url 'types' %}"{% if request.path == '/types' %} aria-current="page"{% endif %}>Types</a>
+    <a href="{% url 'fields' %}"{% if request.path == '/fields' %} aria-current="page"{% endif %}>Fields</a>
+    <a href="{% url 'statuses' %}"{% if request.path == '/statuses' %} aria-current="page"{% endif %}>Statuses</a>
+    <a href="{% url 'steps' %}"{% if request.path == '/steps' %} aria-current="page"{% endif %}>Steps</a>
+    <a href="{% url 'holidays' %}"{% if request.path == '/holidays' %} aria-current="page"{% endif %}>Holidays</a>
+    <a href="{% url 'answer-times' %}"{% if request.path == '/answer-times' %} aria-current="page"{% endif %}>Answer times</a>
+    <a href="{% url 'limits' %}"{% if request.path == '/limits' %} aria-current="page"{% endif %}>Limits</a>
+    <a href="{% url 'notices' %}"{% if request.path == '/notices' %} aria-current="page"{% endif %}>Notices</a>
+    <a href="{% url 'all-keys' %}"{% if request.path == '/all-keys' %} aria-current="page"{% endif %}>All keys</a>
+    <a href="{% url 'bring-in' %}"{% if request.path == '/bring-in' %} aria-current="page"{% endif %}>Bring in</a>
+    <a href="{% url 'protocol' %}"{% if request.path|slice:":9" == '/protocol' %} aria-current="page"{% endif %}>Protocol</a>
+    <a href="{% url 'keep' %}"{% if request.path == '/keep' %} aria-current="page"{% endif %}>Keep</a>
+    <a href="{% url 'backup' %}"{% if request.path == '/backup' %} aria-current="page"{% endif %}>Backup</a>{% endif %}
+  </nav>
+  <form class="who" method="post" action="{% url 'logout' %}">
+    {% csrf_token %}<a href="{% url 'security' %}"{% if request.path|slice:":9" == '/security' %} aria-current="page"{% endif %} title="Password, second step and sessions">{{ user.name }}</a>
+    <button class="quiet" data-testid="logout">Sign out</button>
+  </form>
+  {% else %}
+  <nav aria-label="Main"><a href="{% url 'login' %}">Sign in</a><a href="{% url 'signup' %}">Sign up</a></nav>
+  {% endif %}
+{% endblock %}
+  {% language_choice %}
+</header>
+{% block bars %}{% if not user.is_client %}
+{% if clock %}{% include "hours/bar.html" %}{% endif %}
+{% if notices %}{% include "notices/bar.html" %}{% endif %}
+{% endif %}{% endblock %}
+<main id="content" tabindex="-1" class="{% block width %}{% endblock %}">
+{% block head %}{% endblock %}
+{% include "errors.html" %}
+<div id="messages">{% for message in messages %}<p class="notice{% if message.extra_tags %} {{ message.extra_tags }}{% endif %}" role="status"{% if message.extra_tags %} data-testid="{{ message.extra_tags }}"{% endif %}>{{ message }}</p>{% endfor %}</div>
+{% block content %}{% endblock %}
+</main>
+<div id="announcer" class="unseen" role="status" aria-live="polite"></div>
+</body>
+</html>

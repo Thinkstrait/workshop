@@ -1,0 +1,6 @@
+{% if form.name %}{% include "field.html" with field=form.name %}{% endif %}
+{% include "field.html" with field=form.title %}
+{% include "field.html" with field=form.text %}
+{% include "field.html" with field=form.photo %}
+{% include "field.html" with field=form.urgent %}
+{% if form.website %}<div class="trap" aria-hidden="true">{% include "field.html" with field=form.website %}</div>{% endif %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% comment %}What the pages about the money of all projects have in common. here: the name of the page{% endcomment %}
+{% block head %}
+<h1>{% block name %}{% endblock %}</h1>
+<nav class="tabs" aria-label="Money">
+  <a href="{% url 'money' %}"{% if here == "money" %} aria-current="page"{% endif %}>Projects</a>
+  <a href="{% url 'invoices' %}"{% if here == "invoices" %} aria-current="page"{% endif %}>Invoices</a>
+  {% if user.is_admin %}<a href="{% url 'rates' %}"{% if here == "rates" %} aria-current="page"{% endif %}>Rates</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Hooks{% endblock %}
+{% block head %}<div class="heading"><h1>Messages to other systems</h1><a class="button quiet" href="{% url 'api-help' %}#hooks">How it works</a></div>{% endblock %}
+{% block content %}
+<p class="hint">When something happens here, another system is told at once. If it doesn't answer, or with an error, it is tried again after 1, 5 and 30 minutes. After 20 failures in a row the hook is switched off.</p>
+{% if made %}
+<section class="card notice">
+  <h2>The secret for {{ made.address }}</h2>
+  <p>Give it to whoever runs the other system. With it they can check that a message comes from us. It is shown only now.</p>
+  <p><code class="secret" data-testid="secret">{{ made.secret }}</code></p>
+</section>
+{% endif %}
+<form method="post" class="card" novalidate autocomplete="off" action="{% url 'hooks' %}">
+  <h2>Add a hook</h2>
+  {% csrf_token %}
+  {% include "field.html" with field=form.address %}
+  {% include "field.html" with field=form.hook_project %}
+  {% include "checks.html" with field=form.event %}
+  <button data-testid="save">Add</button>
+</form>
+{% if hooks %}
+<div class="wide-table"><table class="rows">
+  <thead><tr><th>Address</th><th>Project</th><th>Events</th><th>Made by</th><th>State</th><th></th></tr></thead>
+  <tbody>
+  {% for hook in hooks %}
+  <tr data-testid="hook-row">
+    <td class="main address">{{ hook.address }}</td>
+    <td>{% if hook.project %}<a href="{% url 'project' hook.project.key %}">{{ hook.project.key }}</a>{% else %}everything{% endif %}</td>
+    <td>{% for event in hook.events %}{% if not forloop.first %}, {% endif %}{{ event|word }}{% endfor %}</td>
+    <td>{{ hook.owner.name }}</td>
+    <td><span class="tag" data-testid="state">{{ hook.state }}</span>{% if hook.failures %} <span class="hint">{{ hook.failures }} failure{{ hook.failures|pluralize }} in a row</span>{% endif %}</td>
+    <td class="line">
+      <a href="{% url 'hook-sent' hook.pk %}" data-testid="sent">What was sent</a>
+      <form method="post" action="{% url 'switch-hook' hook.pk %}">{% csrf_token %}<button class="quiet" data-testid="switch">Switch {% if hook.is_on %}off{% else %}on{% endif %}</button></form>
+      <form method="post" action="{% url 'remove-hook' hook.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the hook to {{ hook.address }}">Remove</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="hint">There are no hooks.</p>{% endif %}
+{% endblock %}

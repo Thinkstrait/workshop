@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Open points · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="stretches" %}{% endblock %}
+{% block content %}
+{% if stretch %}
+<div class="heading"><h2>“{{ stretch.name }}”, {{ stretch.days_text }}</h2><a class="button quiet" href="{% url 'stretch-board' project.key %}">Its board</a></div>
+{% if days %}
+<table class="rows short-table">
+  <thead><tr><th>Day</th><th class="num">Points still open at its end</th></tr></thead>
+  <tbody>
+  {% for day, points in days %}<tr data-testid="day-row"><td class="day">{{ day|date:"Y-m-d" }}</td><td class="num"><span data-testid="open-points">{{ points }}</span>{% if forloop.last %} <span class="hint">until now</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="hint">For days before the stretch was started: what was open when it started.</p>
+{% else %}<p class="empty">Its first day is still to come.</p>{% endif %}
+{% else %}<p class="empty">No stretch is running. <a href="{% url 'stretches' project.key %}">To the stretches</a></p>{% endif %}
+{% endblock %}

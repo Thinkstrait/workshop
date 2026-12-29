@@ -1,0 +1,1 @@
+<span class="status {% if version.state == 'released' %}s-done{% elif version.state == 'checking' %}s-waiting{% endif %}"{% if testid %} data-testid="{{ testid }}"{% endif %}>{{ version.get_state_display }}</span>

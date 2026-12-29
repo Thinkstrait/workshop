@@ -1,0 +1,5 @@
+{% comment %}Needs: late_tasks, with None for each one that is hidden.{% endcomment %}
+{% if late_tasks %}
+<div class="in-danger"><div><span class="danger" data-testid="danger">in danger</span> <span class="hint">These tasks end too late:</span></div>
+<ul class="plain">{% for task in late_tasks %}<li data-testid="late-task">{% if task %}<span class="hint">{{ task.pk }}</span> <a href="{% url 'task' task.pk %}">{{ task.title }}</a> <span class="hint">until {{ task.last_day|date:"Y-m-d" }}</span>{% else %}<span class="hint">a task in a project that you can't see</span>{% endif %}</li>{% endfor %}</ul></div>
+{% endif %}

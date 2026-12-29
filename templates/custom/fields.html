@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Fields{% endblock %}
+{% block head %}<h1>Your own fields</h1>{% endblock %}
+{% block content %}
+{% if fields %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>Kind</th><th>Types</th><th>Projects</th><th>From the start</th><th>Rules</th><th></th></tr></thead>
+  <tbody>
+  {% for field in fields %}
+  <tr data-testid="field-row">
+    <td class="main">{{ field.shown }}{% if field.in_list %} <span class="tag">in the list</span>{% endif %}</td>
+    <td>{{ field.kind }}</td>
+    <td>{% for type in field.types.all %}{{ type.name }}{% if not forloop.last %}, {% endif %}{% empty %}all{% endfor %}</td>
+    <td>{% for project in field.projects.all %}{{ project.key }}{% if not forloop.last %}, {% endif %}{% empty %}all{% endfor %}</td>
+    <td>{{ field.start_here }}</td>
+    <td>{{ field.hint }}</td>
+    <td class="end"><a class="button quiet" data-testid="edit" href="{% url 'field' field.pk %}" aria-label="Edit {{ field.shown }}">Edit</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There are no own fields yet. A purchase could have a supplier and a price, for example.</p>{% endif %}
+<h2>New field</h2>
+{% include "custom/field_form.html" with button="Add field" %}
+{% endblock %}

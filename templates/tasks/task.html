@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}{{ task.pk }} {{ task.title }}{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'project' project.key %}">{{ project.name }}</a> / <a href="{% url 'project-tasks' project.key %}">Tasks</a>{% for above in way_up %} / <a data-testid="way-up" href="{% url 'task' above.pk %}">{{ above.title }}</a>{% endfor %}</p>
+<div class="heading">
+  <h1>Task {{ task.pk }}{% if task.late %} <span class="late">late</span>{% endif %}</h1>
+  <div class="actions">
+    {% if rights.work %}<form method="post" action="{% url 'copy-task' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="copy-task">Copy</button></form>{% endif %}
+    {% if rights.manage %}<form method="post" action="{% url 'delete-task' task.pk %}" data-confirm="Delete task {{ task.pk }} “{{ task.title }}” with its comments, files and history?{% if subtasks %} Its subtasks stay and move up.{% endif %} For 30 days it can be brought back from the bin.">{% csrf_token %}<button class="quiet" data-testid="delete-task">Delete</button></form>{% endif %}
+  </div>
+</div>
+<p class="hint">Written by {{ task.created_by.name }} on {{ task.created_at|date:"Y-m-d H:i" }}{% if task.milestone %}. Belongs to the milestone <a href="{% url 'milestone' task.milestone.pk %}">{{ task.milestone }}</a> on {{ task.milestone.day|date:"Y-m-d" }}{% if task.milestone.closed %} (closed){% endif %}{% if task.too_late %} <span class="danger">too late for it</span>{% endif %}{% endif %}{% if task.reference %}. Reference: <span data-testid="reference">{{ task.reference }}</span>{% endif %}{% if from_entry %}. Comes from the meeting <a data-testid="meeting" href="{% url 'meeting' from_entry.point.meeting_id %}#entry-{{ from_entry.pk }}">{{ from_entry.point.meeting.title }}, {{ from_entry.point.meeting.day|date:"Y-m-d" }}</a>{% endif %}</p>
+{% endblock %}
+{% block content %}
+{% if meanwhile is not None %}
+<div class="card meanwhile">
+  <h2>Changed since you opened the task</h2>
+  <ul>{% for change in meanwhile %}<li><b>{{ change.label }}</b> by {{ change.who }}, {{ change.at|date:"Y-m-d H:i" }}</li>{% empty %}<li>Its subtasks: this decides which fields can be typed.</li>{% endfor %}</ul>
+  {% if not_taken %}
+  <h2>What you had entered in these fields</h2>
+  <dl>{% for label, typed in not_taken %}<dt>{{ label }}</dt><dd class="text">{{ typed|default:"(empty)" }}</dd>{% endfor %}</dl>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if clients.report or clients.accepted or clients.waits_since %}{% include "clients/on_task.html" %}{% endif %}
+{% if form %}
+{% if description %}<div class="card formatted" data-testid="description-shown">{{ description }}</div>{% endif %}
+{# autocomplete="off": reloading must not bring back old entries next to a new version. #}
+<form method="post" action="{% url 'task' task.pk %}" novalidate autocomplete="off" class="card" id="task-form" data-keep="You have changed the task without saving it. Go on and lose those entries?"{% if form.is_bound or meanwhile is not None %} data-unsaved{% endif %}>
+  {% csrf_token %}{{ form.version }}{{ form.days_seen }}
+  {% include "tasks/fields.html" %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+{% if not missing %}<p><a data-testid="who" href="{% url 'who' task.pk %}">Who can do it?</a></p>
+{% else %}<p class="hint">With {% if "first day" in missing or "last day" in missing %}days{% if "estimate" in missing %} and an estimate{% endif %}{% else %}an estimate{% endif %}, this page can show who has room for the task.</p>{% endif %}
+{% else %}
+<div class="card">
+  <h2 data-testid="title">{{ texts.title }}</h2>
+  <div data-testid="description"><div class="formatted" data-testid="description-shown">{{ description }}</div></div>
+  <dl class="grid">
+    <div><dt>Status</dt><dd data-testid="status">{{ texts.status }}</dd></div>
+    <div><dt>Type</dt><dd data-testid="type">{{ texts.type }}</dd></div>
+    <div><dt>Priority</dt><dd data-testid="priority">{{ texts.priority }}</dd></div>
+    <div><dt>Assigned to</dt><dd data-testid="assignee">{{ texts.assignee }}</dd></div>
+    <div><dt>Parent task</dt><dd data-testid="parent">{{ texts.parent }}</dd></div>
+    <div><dt>First day</dt><dd data-testid="start">{{ texts.start }}</dd></div>
+    <div><dt>Last day</dt><dd data-testid="due">{{ texts.due }}</dd></div>
+    <div><dt>Working days</dt><dd data-testid="days">{{ days }}</dd></div>
+    <div><dt>Estimate (hours)</dt><dd data-testid="estimate">{{ texts.estimate }}</dd></div>
+    <div><dt>Done (percent)</dt><dd data-testid="percent">{{ texts.percent }}</dd></div>
+    <div><dt>Points</dt><dd data-testid="points">{{ texts.points }}</dd></div>
+    <div><dt>Stretch</dt><dd data-testid="stretch">{{ texts.stretch }}</dd></div>
+    <div><dt>Milestone</dt><dd data-testid="milestone">{{ texts.milestone }}</dd></div>
+    <div><dt>Text for the client</dt><dd class="text" data-testid="client-text">{{ texts.client_text }}</dd></div>
+    <div><dt>Visible for clients</dt><dd data-testid="for-clients">{{ texts.for_clients }}</dd></div>
+    {% for own, text in own_texts %}<div><dt>{{ own.name }}</dt><dd class="text" data-testid="field" data-field="{{ own.name }}">{{ text }}</dd></div>
+    {% endfor %}
+  </dl>
+</div>
+{% endif %}
+
+{% if any_skills and rights.work or needed_skills or any_things and rights.work or reservations %}
+<div class="columns even">
+{% if any_skills and rights.work or needed_skills %}{% include "skills/on_task.html" %}{% endif %}
+{% if any_things and rights.work or reservations %}{% include "things/on_task.html" %}{% endif %}
+</div>
+{% endif %}
+
+{% if clients.approvals or clients.can_ask %}{% include "approvals/on_task.html" %}{% endif %}
+
+{% include "hours/on_task.html" %}
+
+<section id="durations">
+  <div class="heading"><h2>Time in each status</h2><a href="{% url 'way' task.type.name %}">Possible steps for “{{ task.type }}”</a></div>
+  <ul class="names">{% for status, days in durations %}<li data-testid="duration-row">{{ status }}: <b data-testid="days">{{ days }}</b> day{{ days|pluralize }}</li>{% endfor %}</ul>
+</section>
+
+<section id="subtasks">
+  <div class="heading"><h2>Subtasks</h2>{% if rights.work %}<a class="button quiet" href="{% url 'new-task' project.key %}?parent={{ task.pk }}">New subtask</a>{% endif %}</div>
+  {% if subtasks %}
+  <table class="rows">
+    <thead><tr><th class="num">No.</th><th>Title</th><th>Status</th><th>Assigned to</th><th>First day</th><th>Last day</th><th class="num">Done</th></tr></thead>
+    <tbody>
+    {% for subtask in subtasks %}
+    <tr data-testid="subtask-row"{% if not subtask.is_open %} class="closed"{% endif %}>
+      <td class="num">{{ subtask.pk }}</td>
+      <td class="main"><a data-testid="open" href="{% url 'task' subtask.pk %}">{{ subtask.title }}</a></td>
+      <td><span class="status s-{{ subtask.status.name|slugify }}{% if subtask.status.closed %} closed{% endif %}" data-testid="status">{{ subtask.status }}</span></td>
+      <td>{{ subtask.given_to|default_if_none:"" }}</td>
+      <td class="day">{{ subtask.start|date:"Y-m-d" }}</td>
+      <td class="day">{{ subtask.due|date:"Y-m-d" }}{% if subtask.late %} <span class="late">late</span>{% endif %}</td>
+      <td class="num">{{ subtask.percent }} %</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No subtasks.</p>{% endif %}
+</section>
+
+{% if not project.is_template %}{% if repeat or rights.work %}{% include "tasks/repeat.html" %}{% endif %}{% endif %}
+
+<div class="columns">
+<section id="dependencies">
+  <h2>Dependencies</h2>
+  {% for relation in relations %}
+  <div class="line" data-testid="relation-row">
+    <span><span class="hint">{{ relation.side }}</span> <a href="{% url 'task' relation.other.pk %}">{{ relation.other.title }}</a> <span class="hint">({{ relation.other.pk }}{% if relation.other.project_id != task.project_id %}, {{ relation.other.project.name }}{% endif %}, {{ relation.other.status }}{% if relation.gap %}, gap of {{ relation.gap }} day{{ relation.gap|pluralize }}{% endif %})</span></span>
+    {% if relation.removable %}<form method="post" action="{% url 'remove-relation' task.pk relation.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the dependency on {{ relation.other.title }}">Remove</button></form>{% endif %}
+  </div>
+  {% empty %}{% if not hidden_relations %}<p class="empty">This task doesn't depend on others.</p>{% endif %}
+  {% endfor %}
+  {% if hidden_relations and rights.reads_work %}<p class="hint">There {{ hidden_relations|pluralize:"is,are" }} also {{ hidden_relations }} with tasks in projects that you can't see.</p>{% endif %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'add-relation' task.pk %}" novalidate class="inline">
+    {% csrf_token %}
+    {% include "field.html" with field=relation_form.relation %}
+    {% include "field.html" with field=relation_form.other class="short" %}
+    {% include "field.html" with field=relation_form.gap class="short" %}
+    <button data-testid="add-relation">Add</button>
+    <small>“Blocks”: the other task can't be done before this one. “Follows”: this task starts after the last day of the other one, with a gap of so many days.</small>
+  </form>
+  {% endif %}
+</section>
+
+<section id="checklist" data-csrf="{{ csrf_token }}">
+  <h2>Checklist{% if checklist %} <span class="tag" data-testid="check-count">{{ check_done }} of {{ checklist|length }}</span>{% endif %}</h2>
+  {% for point in checklist %}
+  <div class="line" data-testid="check-row">
+    <label><input type="checkbox" data-testid="checked" data-url="{% url 'set-checked' task.pk point.pk %}" autocomplete="off"{% if point.checked %} checked{% endif %}{% if not rights.work %} disabled{% endif %}> <span>{{ point.text }}</span></label>
+    {% if rights.work %}<form method="post" action="{% url 'remove-check' task.pk point.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ point.text }}">Remove</button></form>{% endif %}
+  </div>
+  {% empty %}<p class="empty">No points yet.</p>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'add-check' task.pk %}" novalidate class="inline" autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=check_form.check_text class="wide" %}
+    <button data-testid="add-check">Add</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+
+<div class="columns">
+<section id="comments">
+  <h2>Comments</h2>
+  {% if clients.report or task.for_clients %}<p class="hint">Only what is marked “for the client” goes out. Everything else stays with us.</p>{% endif %}
+  {% for comment in comments %}
+  <article class="comment{% if comment.for_client %} out{% endif %}" id="comment-{{ comment.pk }}" data-testid="comment-row">
+    <header>{% if comment.for_client %}<span class="tag out" data-testid="goes-out">{% if comment.author.is_ours %}for the client{% else %}from the client{% endif %}</span> {% endif %}<b>{{ comment.author.name }}</b> <time>{{ comment.created_at|date:"Y-m-d H:i" }}</time>{% if comment.edited_at %} <span class="hint">corrected {{ comment.edited_at|date:"Y-m-d H:i" }}</span>{% endif %}{% if comment.author_id == user.pk and not rights.archived %} <a data-testid="edit-comment" href="{% url 'edit-comment' task.pk comment.pk %}">Correct</a>{% endif %}</header>
+    <div class="formatted">{{ comment.html }}</div>
+  </article>
+  {% empty %}<p class="empty">No comments yet.</p>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'add-comment' task.pk %}" novalidate>
+    {% csrf_token %}
+    {% include "field.html" with field=comment_form.comment %}
+    {% if not project.is_template %}
+    {% include "check.html" with field=comment_form.comment_for_client %}
+    <p class="hint who-reads">{% if clients.readers %}{{ clients.readers }} will read this.{% else %}At the moment no client sees this task. Whoever gets to see it later will read this, too.{% endif %}</p>
+    {% endif %}
+    <div class="actions"><button data-testid="add-comment">Add comment</button></div>
+  </form>
+  {% endif %}
+</section>
+
+<section id="files">
+  <h2>Files</h2>
+  {% for file in files %}
+  <div class="file" data-testid="file-row">
+    <a data-testid="download" href="{% url 'download' task.pk file.pk %}">{{ file.name }}</a>
+    <span class="hint">{{ file.size|filesizeformat }}, {{ file.added_by.name }}, {{ file.added_at|date:"Y-m-d H:i" }}</span>
+  </div>
+  {% empty %}<p class="empty">No files yet.</p>
+  {% endfor %}
+  {% if rights.work %}
+  <form method="post" action="{% url 'add-file' task.pk %}" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "field.html" with field=file_form.file %}
+    <div class="actions"><button data-testid="add-file">Attach file</button></div>
+  </form>
+  {% endif %}
+
+  <div id="watchers">
+    <h2>Watching</h2>
+    {% if watchers %}<ul class="names">{% for watcher in watchers %}<li data-testid="watcher-row">{{ watcher.user.name }}</li>{% endfor %}</ul>
+    {% else %}<p class="empty">Nobody watches this task.</p>{% endif %}
+    {% if rights.archived %}
+    {% elif watching %}<form method="post" action="{% url 'unwatch' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="unwatch">Stop watching</button></form>
+    {% else %}<form method="post" action="{% url 'watch' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="watch">Watch</button></form>{% endif %}
+  </div>
+</section>
+</div>
+
+<section id="documents">
+  <h2>Documents</h2>
+  {% if documents %}{% include "documents/rows.html" with on_task=True %}
+  {% else %}<p class="empty">No documents yet.</p>{% endif %}
+  {% if rights.work %}<p class="hint">To link one, enter the number {{ task.pk }} on the page of the document. All are in the <a href="{% url 'documents' project.key %}">documents of the project</a>.</p>{% endif %}
+</section>
+
+{% if move_form %}
+<section id="move">
+  <h2>Another project</h2>
+  <form method="post" action="{% url 'move-task' task.pk %}" novalidate class="inline" autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=move_form.move_project %}
+    <button data-testid="move-task">Move …</button>
+    <small>With its subtasks. The next page says what gets lost, before anything is done.</small>
+  </form>
+</section>
+{% endif %}
+
+<section id="history">
+  <h2>History</h2>
+  {% if changes %}
+  <table class="rows history">
+    <thead><tr><th>When</th><th>Who</th><th>Field</th><th>From</th><th>To</th></tr></thead>
+    <tbody>
+    {% for change in changes %}
+    <tr data-testid="change-row">
+      <td class="day">{{ change.at|date:"Y-m-d H:i" }}</td>
+      <td>{{ change.who }}</td>
+      <td>{{ change.label }}</td>
+      <td><div class="text">{{ change.old|default:"–" }}</div></td>
+      <td><div class="text">{{ change.new|default:"–" }}</div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">Nothing has been changed since the task was written.</p>{% endif %}
+</section>
+{% endblock %}

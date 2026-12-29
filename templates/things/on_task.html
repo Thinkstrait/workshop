@@ -1,0 +1,22 @@
+<section id="reservations">
+  <div class="heading"><h2>Reserved things</h2><a href="{% url 'things-calendar' %}{% if task.start %}?month={{ task.start|date:'Y-m' }}{% endif %}">What is free?</a></div>
+  {% for one in reservations %}
+  <div class="line" data-testid="reservation-row">
+    <span>{{ one.thing }}, {{ one.days_text }}{% if one.to_check %} <span class="danger" data-testid="to-check">to be checked</span>{% endif %}</span>
+    {% if rights.work %}<span class="actions">
+    {% if one.to_check %}<form method="post" action="{% url 'keep-reservation' task.pk one.pk %}">{% csrf_token %}<button class="quiet" data-testid="keep" title="These days are right, although the task has moved" aria-label="Keep these days for {{ one.thing }}">Keep these days</button></form>{% endif %}
+    <form method="post" action="{% url 'remove-reservation' task.pk one.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove the reservation of {{ one.thing }}, {{ one.days_text }}">Remove</button></form></span>{% endif %}
+  </div>
+  {% empty %}<p class="empty">Nothing is reserved.</p>
+  {% endfor %}
+  {% if rights.work and any_things %}
+  <form method="post" action="{% url 'reserve-thing' task.pk %}" novalidate class="inline" autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=thing_form.thing class="wide" %}
+    {% include "field.html" with field=thing_form.from class="short-day" %}
+    {% include "field.html" with field=thing_form.to class="short-day" %}
+    <button data-testid="reserve">Reserve</button>
+    <small>When the task moves, the reservation moves along, if the thing is free then.</small>
+  </form>
+  {% endif %}
+</section>

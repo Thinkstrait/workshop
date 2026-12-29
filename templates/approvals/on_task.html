@@ -1,0 +1,28 @@
+<section id="approvals">
+  <h2>Approvals</h2>
+  {% for approval in clients.approvals %}{% include "approvals/row.html" %}
+  {% empty %}<p class="empty">Nobody has been asked for a decision yet.</p>{% endfor %}
+  {% if clients.can_ask %}{% with form=clients.ask_form %}
+  <details class="card setup" open>
+  <summary>Ask for a decision</summary>
+  <form method="post" action="{% url 'ask-approval' task.pk %}" enctype="multipart/form-data" novalidate autocomplete="off">
+    {% csrf_token %}
+    {% include "field.html" with field=form.question %}
+    {% include "field.html" with field=form.files %}
+    {% for heading, people in form.groups %}
+    <fieldset class="field checks">
+      <legend>Who decides? {{ heading }}</legend>
+      <div>{% for number, name, ticked in people %}<label><input type="checkbox" name="approver" value="{{ number }}" data-testid="approver"{% if ticked %} checked{% endif %}> {{ name }}</label>{% endfor %}</div>
+    </fieldset>
+    {% endfor %}
+    <div class="grid">
+      {% include "field.html" with field=form.rule %}
+      {% include "field.html" with field=form.last_day %}
+      {% include "field.html" with field=form.without_answer %}
+    </div>
+    {% include "check.html" with field=form.is_condition %}
+    <div class="actions"><button data-testid="ask">Ask</button></div>
+  </form>
+  </details>
+  {% endwith %}{% endif %}
+</section>

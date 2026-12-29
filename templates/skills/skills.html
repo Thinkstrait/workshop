@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Skills{% endblock %}
+{% block head %}<h1>Skills</h1>{% endblock %}
+{% block content %}
+<p class="hint">A task can ask for skills. Then only somebody who has all of them, on that level or higher, can get it. A skill that runs out must still be valid on the last day of the task.</p>
+{% if skills %}<ul class="names">{% for skill in skills %}<li class="view" data-testid="skill-row"><span>{{ skill }}</span>{% if not skill.people_count and not skill.task_count %} <form method="post" action="{% url 'remove-skill' skill.pk %}">{% csrf_token %}<button class="quiet" data-testid="remove-skill" aria-label="Remove {{ skill }}">Remove</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+<form method="post" action="{% url 'skills' %}" novalidate class="card inline" autocomplete="off">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  <button data-testid="save">Save</button>
+</form>
+{% if skills %}
+<h2>Who can do what</h2>
+<form method="post" action="{% url 'give-skill' %}" novalidate class="card inline" autocomplete="off">
+  {% csrf_token %}
+  {% include "field.html" with field=give_form.person class="wide" %}
+  {% include "field.html" with field=give_form.skill class="wide" %}
+  {% include "field.html" with field=give_form.level class="short" %}
+  {% include "field.html" with field=give_form.valid_until class="short-day" %}
+  <button data-testid="give-skill">Give</button>
+  <small>Level 1 is the lowest, 3 the highest. Without a last day the skill never runs out. To correct it, enter it again.</small>
+</form>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th>Person</th><th>Skill</th><th class="num">Level</th><th>Valid until</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="person-skill-row">
+    <td class="main">{{ row.user.name }}</td>
+    <td>{{ row.skill }}</td>
+    <td class="num" data-label="level">{{ row.level }}</td>
+    <td class="day">{{ row.valid_until|date:"Y-m-d" }}{% if row.over %} <span class="danger">run out</span>{% endif %}</td>
+    <td class="end"><form method="post" action="{% url 'take-skill-away' row.pk %}" data-confirm="Remove “{{ row.skill }}” from {{ row.user.name }}?">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ row.skill }} from {{ row.user.name }}">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

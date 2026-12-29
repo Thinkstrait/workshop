@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Report · {{ project.name }}{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}{% include "projects/head.html" with here="reports" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>Status report{% if not report.is_draft %} of {{ report.published_at|date:"Y-m-d" }}{% endif %} <span class="status{% if report.is_draft %} s-waiting{% else %} s-done{% endif %}" data-testid="state">{{ report.state }}</span></h2>
+  <button type="button" class="quiet not-printed" id="print">Print</button></div>
+<dl class="sums">
+  {% for aspect, colour in report.colours %}<div><dt>{{ aspect|capfirst }}</dt><dd><span class="light {{ colour }}" data-testid="{{ aspect }}">{{ colour }}</span></dd></div>{% endfor %}
+</dl>
+{% if rights.reads_all %}<p class="hint">Suggested was, for the time: <span data-testid="suggested-time">{{ report.suggested_time }}</span>, for the money: <span data-testid="suggested-money">{{ report.suggested_money }}</span>.</p>{% endif %}
+{% if report.why_better %}<h3>Why better than suggested</h3><div class="text" data-testid="why-better">{{ report.why_better }}</div>{% endif %}
+<h3>How it stands</h3><div class="text card" data-testid="text">{{ report.text|default:"–" }}</div>
+<h3>What's planned next</h3><div class="text card" data-testid="next-steps">{{ report.next_steps|default:"–" }}</div>
+<h3>Figures</h3>
+{% include "reports/figures.html" %}
+<p class="hint">Written by {{ report.written_by.name }}{% if report.published_by %}, published by {{ report.published_by.name }}{% endif %}.</p>
+{% endblock %}

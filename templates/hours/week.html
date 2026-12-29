@@ -1,0 +1,44 @@
+{% extends "hours/page.html" %}
+{% block title %}Week{% endblock %}
+{% block name %}My week{% endblock %}
+{% block content %}
+{% for month in given_back %}<p class="notice given-back">{{ month.first|date:"F Y" }} was given back to you by {{ month.judge.name }}: {{ month.reason }} <a href="{% url 'months' %}">Hand it in again</a> when it is right.</p>{% endfor %}
+{% for note in sheet.notes %}<p class="hint">{{ note }}</p>{% endfor %}
+<div class="heading">
+  <h2>{{ sheet.monday|date:"Y-m-d" }} to {{ sheet.days.6.day|date:"Y-m-d" }} <span class="hint">week {{ sheet.monday|date:"W" }}</span></h2>
+  <div class="actions">
+    <a class="button quiet" data-testid="previous-week" href="{% url 'week' %}?day={{ sheet.previous|date:'Y-m-d' }}">‹ Previous</a>
+    <a class="button quiet" href="{% url 'week' %}">This week</a>
+    <a class="button quiet" data-testid="next-week" href="{% url 'week' %}?day={{ sheet.next|date:'Y-m-d' }}">Next ›</a>
+  </div>
+</div>
+{# autocomplete="off": reloading must not bring back old entries next to new ones. #}
+<form method="post" action="{% url 'week' %}" novalidate autocomplete="off" id="week-form" data-keep="You have changed the sheet without saving it. Go on and lose those entries?"{% if sheet.typed_in %} data-unsaved{% endif %}>
+  {% csrf_token %}<input type="hidden" name="day" value="{{ sheet.monday|date:'Y-m-d' }}"><input type="hidden" name="seen" value="{{ sheet.seen }}">
+  <div class="wide-table card">
+  <table class="sheet">
+    <thead><tr><th>Task</th>{% for day in sheet.days %}<th class="{% if day.free %}free{% endif %}{% if day.today %} today{% endif %}">{{ day.day|date:"D" }} <span>{{ day.day|date:"m-d" }}</span></th>{% endfor %}<th>Sum</th></tr></thead>
+    <tbody>
+    {% for task in sheet.rows %}
+    <tr data-testid="week-row" data-number="{{ task.pk }}">
+      <th scope="row">{% if task.hidden %}{{ task.pk }} <span class="hint">in a project that you can't see any more</span>{% else %}<a href="{% url 'task' task.pk %}">{{ task.pk }} {{ task.title }}</a> <span class="key" title="{{ task.project.name }}">{{ task.project.key }}</span>{% endif %}
+        {% if task.can_drop %}<button class="quiet" name="do" value="drop-{{ task.pk }}" title="Take the row out" aria-label="Take task {{ task.pk }} out of the sheet">×</button>{% endif %}</th>
+      {% for cell in task.cells %}<td{% if cell.day.free %} class="free"{% endif %}><input data-testid="cell" data-day="{{ cell.day.day|date:'Y-m-d' }}" name="{{ cell.name }}" value="{{ cell.text }}" maxlength="20" aria-label="Task {{ task.pk }}, {{ cell.day.day|date:'l Y-m-d' }}"{% if cell.wrong %} aria-invalid="true"{% endif %}{% if cell.count > 1 %} class="several" title="{{ cell.count }} entries. Change them on the page of the task."{% endif %}></td>{% endfor %}
+      <td class="sum" data-testid="row-sum">{{ task.sum }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="9" class="empty">No tasks yet. Add the first one below.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Sum</th>{% for day in sheet.days %}<td class="sum{% if day.free %} free{% endif %}" data-testid="day-sum" data-day="{{ day.day|date:'Y-m-d' }}">{{ day.sum }}</td>{% endfor %}<td class="sum" data-testid="week-sum">{{ sheet.sum }}</td></tr></tfoot>
+  </table>
+  </div>
+  <div class="actions"><button name="do" value="save" data-testid="save">Save</button> <span class="hint">Hours like 1:30, 1.5 or 90m. To delete them, empty the field.</span></div>
+  <div class="card inline add-row">
+    {% include "field.html" with field=row_form.task_number class="short" %}
+    <button class="quiet" name="do" value="add-row" data-testid="add-row">Add task</button>
+    <button class="quiet" name="do" value="last-week" data-testid="last-week">Take over the tasks of last week</button>
+    <small>New hours get the kind of work that you had last for the task, otherwise the first in the list. You can change it and write a note on the page of the task.</small>
+    <datalist id="tasks">{% for task in sheet.offered %}<option value="{{ task.pk }}">{{ task.title }} ({{ task.project.key }})</option>{% endfor %}</datalist>
+  </div>
+</form>
+{% endblock %}

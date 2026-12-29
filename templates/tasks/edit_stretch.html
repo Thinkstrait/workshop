@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ stretch.name }} · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="stretches" %}{% endblock %}
+{% block content %}
+<form method="post" novalidate autocomplete="off" class="card medium">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name %}
+  {% include "field.html" with field=form.first %}
+  {% include "field.html" with field=form.last %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'stretches' project.key %}">Cancel</a></div>
+</form>
+{% endblock %}

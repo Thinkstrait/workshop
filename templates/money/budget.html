@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Budget · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="budget" %}{% endblock %}
+{% block content %}
+{% if within %}
+<p><label class="tick"><input type="checkbox" id="with-inside" data-testid="with-inside" autocomplete="off"{% if with_inside %} checked{% endif %}> With the projects inside: {% for project in within %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</label></p>
+{% endif %}
+{% if others %}<p class="hint">{{ others }} project{{ others|pluralize }} inside {{ others|pluralize:"isn't,aren't" }} counted here, because you don't manage {{ others|pluralize:"it,them" }}.</p>{% endif %}
+<div id="overview">{% include "money/overview.html" with overview=shown %}</div>
+{# What stands there when the box is ticked the other way; app.js exchanges them. #}
+{% if other %}<template id="other-overview">{% include "money/overview.html" with overview=other %}</template>{% endif %}
+<p class="hint">The forecast is what was used so far, plus the hours left of each open task times the present rate of the person who has it, or the average rate of the team if nobody has it.</p>
+
+<h2>Lines of the budget{% if within %} of {{ project.name }}{% endif %}</h2>
+{% if rights.manage %}<form method="post" novalidate autocomplete="off" class="card inline">
+  {% csrf_token %}
+  {% include "field.html" with field=form.name class="wide" %}
+  {% include "field.html" with field=form.budget_kind %}
+  {% include "field.html" with field=form.amount class="short-day" %}
+  <button data-testid="save">Add line</button>
+</form>{% endif %}
+{% if lines %}
+<table class="rows">
+  <thead><tr><th>Name</th><th>Kind</th><th class="num">Amount (€)</th><th></th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+  <tr data-testid="budget-row">
+    <td class="main">{{ line.name }}</td>
+    <td>{{ line.kind }}</td>
+    <td class="num" data-label="€">{{ line.text }}</td>
+    <td class="end">{% if rights.manage %}<form method="post" action="{% url 'remove-budget' project.key line.pk %}" data-confirm="Remove “{{ line.name }}” from the budget?">{% csrf_token %}<button class="quiet" data-testid="remove" aria-label="Remove {{ line.name }}">Remove</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No budget yet.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% comment %}Three filters: a field, a comparison and a value. Needs: form, a ListForm.{% endcomment %}
+  <div class="filters">
+    {% for field, comparison, value in form.filters %}
+    <fieldset class="filter"><legend>{{ field.label }}</legend>
+      <label class="unseen" for="{{ field.id_for_label }}">{{ field.label }}: field</label>{{ field }}
+      <label class="unseen" for="{{ comparison.id_for_label }}">{{ field.label }}: comparison</label>{{ comparison }}
+      <label class="unseen" for="{{ value.id_for_label }}">{{ field.label }}: value</label>{{ value }}
+    </fieldset>
+    {% endfor %}
+  </div>

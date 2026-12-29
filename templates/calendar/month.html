@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Calendar{% if project %} · {{ project.name }}{% endif %}{% endblock %}
+{% block scripts %}<script src="{% static 'calendar.js' %}" defer></script>{% endblock %}
+{% block head %}{% if project %}{% include "projects/head.html" with here="calendar" %}{% else %}<div class="heading"><h1>My calendar</h1><a class="button quiet" href="{% url 'calendar-address' %}">On the phone</a></div>{% endif %}{% endblock %}
+{% block content %}
+<div id="calendar" data-address="{{ address }}/move?month={{ month }}" data-csrf="{{ csrf_token }}">
+<div class="heading">
+  <h2>{{ first|date:"F Y" }}</h2>
+  <div class="actions">
+    {% if previous %}<a class="button quiet" data-testid="previous-month" href="{{ address }}?month={{ previous }}">‹ Previous</a>{% endif %}
+    <a class="button quiet" href="{{ address }}">Today</a>
+    {% if next %}<a class="button quiet" data-testid="next-month" href="{{ address }}?month={{ next }}">Next ›</a>{% endif %}
+  </div>
+</div>
+<div class="month">
+  <div class="week weekdays" aria-hidden="true">{% for name in weekdays %}<span>{{ name }}</span>{% endfor %}</div>
+  {% for week in weeks %}<div class="week">
+    {% for day in week %}{% if day %}
+    <div class="day-box{% if day.free %} free{% endif %}{% if day.today %} today{% endif %}" data-testid="day" data-day="{{ day.day|date:'Y-m-d' }}">
+      <div class="day-head"><b>{{ day.day.day }}</b><span class="weekday">{{ day.day|date:"l" }}</span>{% if day.holiday %} <span class="holiday">{{ day.holiday }}</span>{% endif %}</div>
+      {% for entry in day.entries %}{% if entry.milestone %}
+      <a class="entry milestone{% if entry.milestone.closed %} closed{% elif entry.milestone.late %} overdue{% endif %}" data-testid="entry" href="{% url 'milestone' entry.milestone.pk %}" title="Milestone: {{ entry.milestone.name }}">◆ {{ entry.milestone.name }}</a>
+      {% else %}{% with task=entry.task %}
+      <a class="entry{% if not task.is_open %} closed{% endif %}{% if task.late and entry.ends %} overdue{% endif %}" data-testid="entry" data-task="{{ task.pk }}" data-version="{{ task.version }}"{% if entry.movable %} data-movable{% endif %} href="{% url 'task' task.pk %}" title="{{ task.title }}&#10;{{ task.start|date:'Y-m-d'|default:'?' }} to {{ task.due|date:'Y-m-d'|default:'?' }}, {{ task.status }}&#10;{{ task.project.name }}">{% if entry.begins and not entry.ends %}<span title="begins">▸</span> {% endif %}{{ task.title }}{% if entry.ends and not entry.begins %} <span title="ends">◂</span>{% endif %}</a>
+      {% endwith %}{% endif %}{% endfor %}
+    </div>
+    {% else %}<div class="day-box none"></div>{% endif %}{% endfor %}
+  </div>{% endfor %}
+</div>
+<p class="hint">▸ begins, ◂ ends, ◆ milestone. Drag a task to another day to move it, or press Shift with an arrow key when it has the focus; it keeps its length in working days.</p>
+</div>
+{% endblock %}

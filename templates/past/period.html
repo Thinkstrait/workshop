@@ -1,0 +1,6 @@
+{% comment %}Which days. Needs: form, with "from" and "to".{% endcomment %}
+<form method="get" novalidate autocomplete="off" class="card inline not-printed">
+  {% for field in form %}{% include "field.html" with class="short-day" %}{% endfor %}
+  <button data-testid="show">Show</button>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</form>

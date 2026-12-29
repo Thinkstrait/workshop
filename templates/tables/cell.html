@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tasks of a cell{% endblock %}
+{% block width %}broad{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<div class="heading"><h1>{{ names|join:", "|default:"No tasks" }}</h1><div class="actions not-printed"><a class="button quiet" href="{{ table.link }}">Back to the table</a> <button type="button" class="quiet" id="print">Print</button></div></div>{% endblock %}
+{% block content %}
+<p class="hint">{{ table.about }}</p>
+{% if tasks %}{% include "tasks/table.html" with show_project=True %}{% else %}<p class="empty">There are no tasks in this cell any more.</p>{% endif %}
+<div class="list-end"><p>Total: <b data-testid="total-count">{{ count }}</b> task{{ count|pluralize }}</p>
+{% if page.paginator.num_pages > 1 %}<nav aria-label="Pages">{% if page.has_previous %}<a class="button quiet" data-testid="previous-page" href="{{ pages }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %} <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span> {% if page.has_next %}<a class="button quiet" data-testid="next-page" href="{{ pages }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}</div>
+{% endblock %}

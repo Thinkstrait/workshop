@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.title }}, {{ meeting.day|date:"Y-m-d" }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="meetings" %}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'meetings' project.key %}">Meetings</a></p>
+<div class="heading">
+  <h2 class="place">{{ meeting.title }}, {{ meeting.day|date:"Y-m-d" }} <span class="hint">{{ meeting.day|date:"l" }}, {{ meeting.starts|date:"H:i" }}–{{ meeting.ends|date:"H:i" }}</span></h2>
+  <div class="actions">
+    <a class="button quiet" data-testid="pdf" href="{% url 'meeting-pdf' meeting.pk %}" download>PDF</a>
+    <a class="button quiet" data-testid="ics" href="{% url 'meeting-ics' meeting.pk %}" download>Calendar file</a>
+    {% if rights.work and not has_minutes %}
+    <form method="post" action="{% url 'delete-meeting' meeting.pk %}" data-confirm="Delete this meeting with its agenda?">{% csrf_token %}<button class="quiet" data-testid="delete">Delete</button></form>
+    {% if meeting.series_id %}<form method="post" action="{% url 'delete-meeting' meeting.pk %}" data-confirm="Delete this meeting and all later ones of the series that have no minutes yet, with their agendas?">{% csrf_token %}<input type="hidden" name="for_later" value="1"><button class="quiet" data-testid="delete-later">Delete with all later ones</button></form>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% if holiday %}<p class="warning">This day is a holiday: {{ holiday.name }}.</p>{% endif %}
+{% if clashes %}<div class="notice clash" data-testid="clash">{{ clashes|join:"&#10;" }}</div>{% endif %}
+
+{% if open_ones %}
+<section class="card" id="still-open">
+  <h2>Still to do from earlier meetings</h2>
+  {% for entry in open_ones %}
+  <div class="line" data-testid="open-row">
+    <span>{{ entry.text }} <span class="hint">{{ entry.person_name }}, until {{ entry.due|date:"Y-m-d" }}, from <a href="{% url 'meeting' entry.point.meeting_id %}#entry-{{ entry.pk }}">{{ entry.point.meeting.day|date:"Y-m-d" }}</a></span></span>
+    <span class="end-of-line">{% if entry.task %}<a href="{% url 'task' entry.task_id %}">Task {{ entry.task_id }}</a> <span class="status s-{{ entry.task.status.name|slugify }}" data-testid="status">{{ entry.task.status }}</span>{% else %}<span class="status" data-testid="status">open, not a task yet</span>{% endif %}</span>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="columns">
+<section>
+{% if writable %}
+<form method="post" action="{% url 'meeting' meeting.pk %}" novalidate autocomplete="off" class="card" data-keep="You have changed the meeting without saving it. Go on and lose those entries?"{% if form.is_bound %} data-unsaved{% endif %}>
+  {% csrf_token %}{{ form.version }}
+  {% include "meetings/fields.html" %}
+  {% if form.for_later %}{% include "check.html" with field=form.for_later %}{% endif %}
+  <div class="actions"><button data-testid="save">Save</button></div>
+</form>
+{% else %}
+<div class="card">
+  <h2 data-testid="title">{{ meeting.title }}</h2>
+  <dl class="grid">
+    <div><dt>Day</dt><dd data-testid="day">{{ meeting.day|date:"Y-m-d" }}</dd></div>
+    <div><dt>Begins at</dt><dd data-testid="begin">{{ meeting.begin|date:"H:i" }}</dd></div>
+    <div><dt>Minutes</dt><dd data-testid="minutes">{{ meeting.minutes }}</dd></div>
+    <div><dt>Place</dt><dd data-testid="place">{{ meeting.place }}</dd></div>
+  </dl>
+</div>
+{% endif %}
+</section>
+
+<section id="people" data-csrf="{{ csrf_token }}">
+  <h2 class="first">Who takes part</h2>
+  {% for one in shown.people %}
+  <div class="line" data-testid="person-row">
+    <span>{{ one.name }}{% if one.guest %} <span class="tag">guest</span>{% endif %}</span>
+    <span class="end-of-line">{% if one.user_id %}<span class="answer-{{ one.answer|default:'none' }}">{{ one.answer|default:"–" }}</span>{% endif %}
+    <label><input type="checkbox" data-testid="was-there" data-url="{% url 'was-there' meeting.pk one.pk %}" autocomplete="off"{% if one.was_there %} checked{% endif %}{% if not writable %} disabled{% endif %}> was there</label></span>
+  </div>
+  {% empty %}<p class="empty">Nobody yet.</p>
+  {% endfor %}
+  {% if own and not meeting.closed and not rights.archived %}
+  <form method="post" action="{% url 'answer' meeting.pk %}" novalidate autocomplete="off" class="inline">
+    {% csrf_token %}
+    {% include "field.html" with field=answer_form.answer %}
+    <button class="quiet" data-testid="save-answer">Save answer</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+
+<section id="agenda">
+  <div class="heading"><h2>Agenda and minutes</h2>
+    <span class="hint">{% if meeting.closed %}Written by {{ meeting.writer.name }}, closed on {{ meeting.closed_at|date:"Y-m-d H:i" }}{% elif meeting.writer %}{{ meeting.writer.name }} writes the minutes{% endif %}</span></div>
+  {% if shown.too_long %}<p class="warning" data-testid="too-long">The points take {{ shown.too_long }} minute{{ shown.too_long|pluralize }} longer than the meeting.</p>{% endif %}
+  {% for row in shown.rows %}{% include "meetings/point.html" with point=row.point %}
+  {% empty %}<p class="empty">No points yet.</p>
+  {% endfor %}
+  {% if writable %}
+  <form method="post" action="{% url 'add-point' meeting.pk %}" novalidate autocomplete="off" class="card inline">
+    {% csrf_token %}
+    {% include "field.html" with field=point_form.point_title class="wide" %}
+    {% include "field.html" with field=point_form.task_number class="short" %}
+    {% include "field.html" with field=point_form.point_minutes class="short" %}
+    {% include "field.html" with field=point_form.presenter %}
+    <button data-testid="add-point">Add point</button>
+  </form>
+  <datalist id="decisions">{% for one in decisions %}{% if not one.replaced_by %}<option value="{{ one.label }}">{{ one.text|truncatechars:80 }}</option>{% endif %}{% endfor %}</datalist>
+  {% if can_close %}
+  <form method="post" action="{% url 'close-minutes' meeting.pk %}" data-confirm="Close the minutes? After that nothing can be changed.">{% csrf_token %}<div class="actions"><button data-testid="close-minutes">Close the minutes</button> <span class="hint">Then the people who took part can object within 7 days.</span></div></form>
+  {% elif rights.work %}<p class="hint">Only {{ meeting.writer.name }} can close the minutes, who has written them.</p>{% endif %}
+  {% endif %}
+</section>
+
+{% if meeting.closed or objections %}
+<section id="objections">
+  <h2>Objections</h2>
+  {% for one in objections %}
+  <article class="comment" data-testid="objection-row">
+    <header><b>{{ one.user.name }}</b> <time>{{ one.at|date:"Y-m-d H:i" }}</time></header>
+    <div class="text">{{ one.text }}</div>
+  </article>
+  {% empty %}<p class="empty">None.</p>
+  {% endfor %}
+  {% if can_object %}
+  <form method="post" action="{% url 'add-objection' meeting.pk %}" novalidate autocomplete="off" class="medium after">
+    {% csrf_token %}
+    {% include "field.html" with field=objection_form.objection %}
+    <div class="actions"><button data-testid="object">Object</button> <span class="hint">Possible until {{ meeting.last_day_to_object|date:"Y-m-d" }}.</span></div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if reopenings or meeting.closed and rights.manage %}
+<section id="changes">
+  <h2>Changes after closing</h2>
+  {% for one in reopenings %}
+  <article class="comment">
+    <header><b>{{ one.user.name }}</b> has opened the minutes again <time>{{ one.at|date:"Y-m-d H:i" }}</time></header>
+    <div class="text" data-testid="reason">{{ one.reason }}</div>
+    {% for change in one.changes.all %}
+    <div class="changed" data-testid="change-row">
+      <p><b>{{ change.what }}</b> <span class="hint">{{ change.user.name }}, {{ change.at|date:"Y-m-d H:i" }}</span></p>
+      <dl class="both"><div><dt>Before</dt><dd class="text" data-testid="before">{{ change.before|default:"–" }}</dd></div><div><dt>After</dt><dd class="text" data-testid="after">{{ change.after|default:"–" }}</dd></div></dl>
+    </div>
+    {% endfor %}
+  </article>
+  {% endfor %}
+  {% if meeting.closed and rights.manage %}
+  <form method="post" action="{% url 'reopen-minutes' meeting.pk %}" novalidate autocomplete="off" class="medium after">
+    {% csrf_token %}
+    {% include "field.html" with field=reopen_form.reopen_reason %}
+    <div class="actions"><button class="quiet" data-testid="reopen">Open the minutes again</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

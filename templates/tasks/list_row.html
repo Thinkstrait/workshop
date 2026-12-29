@@ -1,0 +1,20 @@
+{% comment %}A task in a list. Needs: task with .cells and what list_views.Quick gives it.
+A "cell" has the value and nothing else; signs and the fields for changing stand next to it.{% endcomment %}
+<tr data-testid="task-row" data-number="{{ task.pk }}" data-version="{{ task.version }}"{% if not task.is_open %} class="closed"{% endif %}>
+{% if can_pick %}<td class="pick"><input type="checkbox" name="pick" value="{{ task.pk }}-{{ task.version }}" form="change-form" data-testid="pick" autocomplete="off" aria-label="Tick {{ task.title }}"{% if task.pk in picked %} checked{% endif %}></td>{% endif %}
+{% for column, text in task.cells %}{% with name=column.name %}
+{% if column.own %}<td class="{% if column.is_number %}num{% else %}own{% endif %}{% if not text %} blank{% endif %}" data-label-before="{{ column.label }}"><span data-testid="cell" data-column="{{ name }}"><span data-testid="value" data-field="{{ column.own.name }}">{{ text }}</span></span></td>
+{% elif name == "number" %}<td class="num"><span data-testid="cell" data-column="number"><span data-testid="number">{% if title_missing %}<a data-testid="open" href="{% url 'task' task.pk %}">{{ text }}</a>{% else %}{{ text }}{% endif %}</span></span></td>
+{% elif name == "title" %}<td class="main"><span data-testid="cell" data-column="title"><a data-testid="open" href="{% url 'task' task.pk %}">{{ text }}</a></span>{% if task.check_total %} <span class="tag" title="Checklist" data-testid="check-count">{{ task.check_done }} of {{ task.check_total }}</span>{% endif %}</td>
+{% elif name == "project" %}<td><span data-testid="cell" data-column="project"><a class="key" href="{% url 'project' text %}" title="{{ task.project.name }}">{{ text }}</a></span></td>
+{% elif name == "status" %}<td><span data-testid="cell" data-column="status"><span class="status s-{{ task.status.name|slugify }}{% if task.status.closed %} closed{% endif %}" data-testid="status">{{ text }}</span></span></td>
+{% elif name == "days in status" %}<td class="num" data-label="days in this status"><span data-testid="cell" data-column="{{ name }}"><span data-testid="days">{{ task.days }}</span></span></td>
+{% elif name == "priority" %}<td class="p-{{ task.priority }}"><span data-testid="cell" data-column="priority">{{ text }}</span></td>
+{% elif name == "assignee" %}<td class="{% if task.quick_people %}quick{% endif %}{% if not text %} blank{% endif %}"><span data-testid="cell" data-column="assignee"><span data-testid="assignee">{{ text }}</span></span>{% if task.quick_people %}<select data-testid="quick-assignee" data-quick="assignee" autocomplete="off" aria-label="Assigned to, {{ task.title }}">{{ task.quick_people }}</select>{% endif %}</td>
+{% elif name == "due" %}<td class="day{% if task.quick_due %} quick{% endif %}{% if not text %} blank{% endif %}"><span data-testid="cell" data-column="due"><span data-testid="due">{{ text }}</span></span>{% if task.late %} <span class="late" data-testid="late">late</span>{% endif %}{% if task.quick_due %}<input data-testid="quick-due" data-quick="due" data-day placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" value="{{ text }}" aria-label="Last day, {{ task.title }}">{% endif %}</td>
+{% elif name == "percent" %}<td class="num"><span data-testid="cell" data-column="percent">{{ text }}</span> %</td>
+{% elif name == "start" %}<td class="day{% if not text %} blank{% endif %}"><span data-testid="cell" data-column="start">{{ text }}</span></td>
+{% elif name == "estimate" %}<td class="num{% if not text %} blank{% endif %}" data-label="hours"><span data-testid="cell" data-column="estimate">{{ text }}</span></td>
+{% else %}<td><span data-testid="cell" data-column="{{ name }}">{{ text }}</span></td>{% endif %}
+{% endwith %}{% endfor %}
+</tr>

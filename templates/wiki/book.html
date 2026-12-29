@@ -1,0 +1,36 @@
+{% load static wiki %}<!doctype html>
+{% comment %}To be printed or read from the beginning to the end. The bar at the top isn't printed.{% endcomment %}
+<html lang="{% lang %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page }}</title>
+<link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+{% lang as code %}{% if code == "de" %}<script src="{% static 'de.js' %}" defer></script>{% endif %}<script src="{% static 'app.js' %}" defer></script>
+</head>
+<body class="client book">
+<nav class="not-printed" aria-label="This page">
+  <a href="{% page_url wiki page %}">Back</a>
+  <button type="button" class="quiet" id="print">Print</button>
+  {% language_choice %}
+</nav>
+{% if clock %}<div class="not-printed">{% include "hours/bar.html" with short=True %}</div>{% endif %}
+<main id="content">
+  <p class="about">{% if project %}{{ project.name }}{% else %}Wiki of the firm{% endif %}</p>
+  {% if chapters|length > 1 %}
+  <nav class="contents" aria-label="Contents">
+    <ul>{% for chapter in chapters %}<li class="deep-{{ chapter.depth }}"><a data-testid="contents-link" href="#page-{{ chapter.page.pk }}">{{ chapter.page }}</a></li>{% endfor %}</ul>
+  </nav>
+  {% endif %}
+  <div data-testid="page-text">
+  {% for chapter in chapters %}
+  <section class="chapter" data-testid="book-page">
+    <h1 id="page-{{ chapter.page.pk }}" class="deep-{{ chapter.depth }}">{{ chapter.page }}</h1>
+    <div class="formatted">{{ chapter.html }}</div>
+  </section>
+  {% endfor %}
+  </div>
+</main>
+</body>
+</html>

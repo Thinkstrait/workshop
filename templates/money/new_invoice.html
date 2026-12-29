@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New invoice · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="new-invoice" %}{% endblock %}
+{% block content %}
+<form method="get" action="{% url 'new-invoice' project.key %}" novalidate autocomplete="off" class="card inline">
+  {% for field in form %}{% include "field.html" with class="short-day" %}{% endfor %}
+  <button data-testid="propose">Propose</button>
+  <small>All hours and other costs of the project in this period that aren't on an invoice yet, both days included. <a href="{% url 'invoices' %}">All invoices</a></small>
+</form>
+{% if proposal.lines %}
+{% include "money/no_rate.html" %}
+<form method="post" action="{% url 'new-invoice' project.key %}" autocomplete="off" id="invoice-form" data-tax="{{ proposal.tax_hundredths }}" data-confirm="Issue this invoice? It can't be changed any more after that, only cancelled.">
+  {% csrf_token %}
+  <input type="hidden" name="from" value="{{ proposal.first|date:'Y-m-d' }}"><input type="hidden" name="to" value="{{ proposal.last|date:'Y-m-d' }}">
+  <input type="hidden" name="fingerprint" value="{{ proposal.fingerprint }}"><input type="hidden" name="shown" value="{% for line in proposal.lines %}{{ line.key }} {% endfor %}">
+  <h2>Proposal, {{ proposal.first|date:"Y-m-d" }} to {{ proposal.last|date:"Y-m-d" }}</h2>
+  <table class="rows">
+    <thead><tr><th>Use</th><th>What</th>{% if proposal.surcharge_text %}<th class="num">Cost (€)</th><th class="num">With {{ proposal.surcharge_text }} % (€)</th>{% else %}<th class="num">Sum (€)</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for line in proposal.lines %}
+    <tr data-testid="line-row" data-cents="{{ line.cents }}">
+      <td><input type="checkbox" name="use" value="{{ line.key }}" data-testid="use" id="use-{{ line.key }}"{% if line.use %} checked{% endif %}></td>
+      <td class="main"><label for="use-{{ line.key }}">{{ line.text }}</label></td>
+      {% if proposal.surcharge_text %}<td class="num" data-label="cost">{{ line.cost_text }}</td>{% endif %}
+      <td class="num" data-label="€"><span data-testid="sum">{{ line.sum }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <dl class="amounts">
+    <div><dt>Net (€)</dt><dd data-testid="net">{{ proposal.net }}</dd></div>
+    <div><dt>Tax, {{ proposal.tax_text }} % (€)</dt><dd data-testid="tax-sum">{{ proposal.tax_sum }}</dd></div>
+    <div><dt>Total (€)</dt><dd data-testid="total">{{ proposal.total }}</dd></div>
+  </dl>
+  <div class="card">
+    <h2>For</h2>
+    {% if project.client_address %}<div class="text">{{ project.client_address }}</div>{% else %}<p class="danger-text">There is no address of the client yet. <a href="{% url 'project-settings' project.key %}">Enter it in the settings</a> before you issue the invoice.</p>{% endif %}
+  </div>
+  <div class="actions"><button data-testid="issue">Issue invoice</button> <span class="hint">Address, surcharge and tax come from the <a href="{% url 'project-settings' project.key %}">settings</a>.</span></div>
+</form>
+{% elif proposal %}<p class="empty">Nothing in this period is waiting for an invoice.</p>{% endif %}
+{% endblock %}

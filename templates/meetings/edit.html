@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}<p class="crumbs"><a href="{% url 'meetings' project.key %}">Meetings</a> / <a href="{% url 'meeting' meeting.pk %}">{{ meeting.title }}, {{ meeting.day|date:"Y-m-d" }}</a></p><h1>{{ heading }}{% if entry.number %}: {{ entry.label }}{% endif %}</h1>{% endblock %}
+{% block content %}
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% if entry %}
+  {% include "field.html" with field=form.entry_text %}
+  {% if entry.kind == "to do" %}{% include "field.html" with field=form.entry_person %}{% include "field.html" with field=form.entry_due %}{% endif %}
+  {% if entry.kind == "decision" %}{% include "field.html" with field=form.replaces %}
+  <datalist id="decisions">{% for one in decisions %}{% if one.number < entry.number %}<option value="{{ one.label }}">{{ one.text|truncatechars:80 }}</option>{% endif %}{% endfor %}</datalist>{% endif %}
+  {% if entry.task_id %}<p class="hint">This is <a href="{% url 'task' entry.task_id %}">task {{ entry.task_id }}</a> already. The task isn't changed here.</p>{% endif %}
+  {% else %}
+  {% if form.point_title %}{% include "field.html" with field=form.point_title %}{% endif %}
+  {% include "field.html" with field=form.point_minutes %}
+  {% include "field.html" with field=form.presenter %}
+  {% endif %}
+  <div class="actions"><button data-testid="save">Save</button> <a href="{% url 'meeting' meeting.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% if data.tasks %}<table class="small-table">
+  {% for task in data.tasks %}<tr data-testid="task-row"><td class="num hint">{{ task.pk }}</td><td class="main"><a data-testid="open" href="{% url 'task' task.pk %}">{{ task.title }}</a>{% if not box.block.project %} <span class="key">{{ task.project.key }}</span>{% endif %}</td><td>{{ task.status }}</td><td class="day">{{ task.due|date:"Y-m-d" }}{% if task.late %} <span class="late">late</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>{% endif %}
+<p class="hint"><b data-testid="count">{{ data.count }}</b> task{{ data.count|pluralize }}{% if data.count > data.tasks|length %}, the first {{ data.tasks|length }} are shown{% endif %}</p>

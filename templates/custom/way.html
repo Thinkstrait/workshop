@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Steps of {{ type.name }}{% endblock %}
+{% block head %}
+<h1>Possible steps: {{ type.name }}</h1>
+<nav class="tabs" aria-label="Types">{% for other in types %}<a href="{% url 'way' other.name %}"{% if other == type %} aria-current="page"{% endif %}>{{ other.shown }}</a>{% endfor %}</nav>
+{% endblock %}
+{% block content %}
+<p class="hint">{% if everything %}Nothing is set for this type, so every step is possible.{% else %}Who can take a task from the status on the left to the one at the top. An empty cell means that this step isn't possible.{% endif %} What a worker can do, a manager can do as well.</p>
+<div class="wide-table">
+<table class="way">
+  <thead><tr><th>From \ to</th>{% for new in statuses %}<th scope="col">{{ new }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for old, cells in rows %}
+  <tr><th scope="row">{{ old }}</th>{% for new, role in cells %}<td data-testid="step-cell" data-from="{{ old }}" data-to="{{ new }}"{% if role %} class="{{ role }}"{% endif %}>{{ role }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

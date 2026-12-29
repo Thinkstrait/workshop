@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Copy a project{% endblock %}
+{% block width %}medium{% endblock %}
+{% block head %}
+<p class="crumbs"><a href="{% url 'projects' %}">Projects</a></p>
+<h1>Copy a project</h1>
+{% endblock %}
+{% block content %}
+<p class="hint">Makes a new project from a template, or from any other project. Everything is new in it: no task has been begun, and there are no hours, comments or documents.</p>
+<form method="post" novalidate autocomplete="off" class="card">
+  {% csrf_token %}
+  {% include "field.html" with field=form.source %}
+  {% include "field.html" with field=form.name %}
+  <div class="grid">
+    {% include "field.html" with field=form.key %}
+    {% include "field.html" with field=form.first_day %}
+  </div>
+  <p class="hint">The earliest day of the old project becomes this first day, and all others move with it. Tasks then begin and end on working days only, and take as many of them as before.</p>
+  <fieldset class="field checks">
+    <legend>Take over</legend>
+    {% for box in form.boxes %}{% include "check.html" with field=box %}{% endfor %}
+  </fieldset>
+  <div class="actions"><button data-testid="save">Go on</button> <a href="{% url 'projects' %}">Cancel</a></div>
+</form>
+{% endblock %}

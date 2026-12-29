@@ -1,0 +1,2 @@
+{% comment %}The heading of all pages of a wiki. Needs: wiki, project, rights.{% endcomment %}
+{% if project %}{% include "projects/head.html" with here="wiki" %}{% else %}<div class="heading"><h1>Wiki of the firm</h1></div>{% endif %}

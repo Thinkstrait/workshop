@@ -1,0 +1,6 @@
+{% load static %}<form class="language not-printed" method="post" action="/language">
+<label class="unseen" for="language">Language</label>
+<select id="language" name="language" data-testid="language" autocomplete="off">{% for code, name in languages %}<option value="{{ code }}"{% if code == now %} selected{% endif %} lang="{{ code }}">{{ name }}</option>{% endfor %}</select>
+<input type="hidden" name="next" value="{{ page }}"><noscript><button class="quiet">OK</button></noscript>
+<script src="{% static 'language.js' %}" defer></script>
+</form>

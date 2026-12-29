@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Spare codes{% endblock %}
+{% block width %}medium{% endblock %}
+{% block body %}printable{% endblock %}
+{% block head %}<h1>The second step is switched on</h1>{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Your spare codes</h2>
+  <p>For the day when you don't have the phone with you. Each one works once instead of the six digits. Print them or write them down now: they are never shown again.</p>
+  <ul class="spare-codes">{% for code in codes %}<li><code data-testid="spare-code">{{ code }}</code></li>{% endfor %}</ul>
+  <p class="actions not-printed"><button type="button" class="quiet" id="print">Print</button> <a class="button" href="{% url 'security' %}">I have them</a></p>
+</div>
+{% endblock %}

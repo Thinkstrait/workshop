@@ -1,0 +1,7 @@
+{% for comment in comments %}
+<article class="comment" id="comment-{{ comment.pk }}" data-testid="comment-row">
+  <header><b>{{ comment.author.name }}</b> <time>{{ comment.created_at|date:"Y-m-d H:i" }}</time></header>
+  <div class="formatted">{{ comment.html }}</div>
+</article>
+{% empty %}<p class="empty">{{ empty }}</p>
+{% endfor %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Imports · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="import" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>What was brought in</h2>{% if rights.work %}<a class="button" href="{% url 'import' project.key %}">Bring in a file</a>{% endif %}</div>
+{% if imports %}
+<p class="hint">An import can be undone as long as nobody has changed any of its tasks.</p>
+<table class="rows">
+  <thead><tr><th>File</th><th>When</th><th>By</th><th>New</th><th>Changed</th><th>Left out</th><th></th></tr></thead>
+  <tbody>
+  {% for one in imports %}
+  <tr data-testid="import-row">
+    <td class="main">{{ one.name }}</td>
+    <td>{{ one.done_at|date:"Y-m-d H:i" }}</td>
+    <td>{{ one.user.name }}</td>
+    <td>{{ one.new }}</td>
+    <td>{{ one.changed }}</td>
+    <td>{{ one.left_out }}</td>
+    <td>{% if one.undone_at %}<span class="tag" data-testid="undone">undone</span> <span class="hint">{{ one.undone_at|date:"Y-m-d H:i" }} by {{ one.undone_by.name }}</span>
+      {% elif one.can_undo %}<form method="post" action="{% url 'undo-import' project.key one.pk %}" data-confirm="Undo this import? Its {{ one.new }} new task{{ one.new|pluralize }} will be gone for good, and the {{ one.changed }} changed as before.">{% csrf_token %}<button class="quiet" data-testid="undo">Undo</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="hint">Nothing was brought in from a file yet.</p>{% endif %}
+{% endblock %}

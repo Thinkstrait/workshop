@@ -1,0 +1,23 @@
+// What the scripts say, in German. Pages load this file only when they are in German.
+window.germanTexts = {
+  "Not saved. Please load the page again.": "Nicht gespeichert. Bitte laden Sie die Seite neu.",
+  "Not saved: the server can't be reached.": "Nicht gespeichert: Der Server ist nicht erreichbar.",
+  "{ticked} of {all}": "{ticked} von {all}",
+  "Not saved. Please try it again.": "Nicht gespeichert. Bitte versuchen Sie es noch einmal.",
+  "Calendar": "Kalender",
+  "Open the calendar": "Den Kalender öffnen",
+  "not needed": "nicht nötig",
+  "number of days": "Anzahl der Tage",
+  "YYYY-MM-DD": "TT.MM.JJJJ",
+  "Click to add or take out:": "Zum Hinzufügen oder Herausnehmen anklicken:",
+  "Change the ticked tasks:": "Die angehakten Aufgaben ändern:",
+  "Change 1 ticked task:": "1 angehakte Aufgabe ändern:",
+  "Change {picked} ticked tasks:": "{picked} angehakte Aufgaben ändern:",
+  "{title}: {column}, place {place} of {all}": "{title}: {column}, Platz {place} von {all}",
+  "{title}: place {place} of {all}": "{title}: Platz {place} von {all}",
+  "open": "offen",
+  "in progress": "in Arbeit",
+  "closed": "geschlossen",
+  "until {day}": "bis {day}",
+  "from {day}": "ab {day}",
+};

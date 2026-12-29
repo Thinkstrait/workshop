@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ plan }} · {{ project.name }}{% endblock %}
+{% block head %}{% include "projects/head.html" with here="timeline" %}{% endblock %}
+{% block content %}
+<div class="heading"><h2>“{{ plan }}” and now</h2><a class="button quiet" href="{% url 'timeline' project.key %}">To the timeline</a></div>
+<p>{% if slipped is not None %}In the plan the last task ends on {{ old_end|date:"Y-m-d" }}, now on <b>{{ new_end|date:"Y-m-d" }}</b>: {{ slipped_text }}.{% endif %}
+  <span class="hint">Saved by {{ plan.saved_by.name }} on {{ plan.saved_at|date:"Y-m-d H:i" }}. Counted in the working days as they are now; minus means earlier. Cancelled and deleted tasks are “dropped”.</span></p>
+{% if rows %}
+<table class="rows">
+  <thead><tr><th class="num">No.</th><th>Task</th><th>First day in the plan</th><th>Last day in the plan</th><th>First day now</th><th>Last day now</th><th class="num">Slipped</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-testid="compare-row" data-task="{{ row.number }}">
+    <td class="num">{{ row.number }}</td>
+    <td class="main">{% if row.there %}<a href="{% url 'task' row.number %}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</td>
+    <td class="day" data-label-before="plan">{{ row.old.start|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="to">{{ row.old.due|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="now">{{ row.now.start|date:"Y-m-d" }}</td>
+    <td class="day" data-label-before="to">{{ row.now.due|date:"Y-m-d" }}</td>
+    <td class="num">{% if not row.old %}<span class="tag" data-testid="new">new</span>{% elif not row.now %}<span class="tag" data-testid="dropped">dropped</span>{% else %}<span data-testid="slipped"{% if row.slipped is None %} title="Its last day isn't known in both"{% elif row.slipped > 0 %} class="slipped"{% endif %}>{{ row.slipped|default_if_none:"–" }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">There were no tasks, and there are none now.</p>{% endif %}
+{% endblock %}

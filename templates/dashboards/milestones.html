@@ -1,0 +1,5 @@
+{% if data.rows %}<table class="small-table">
+  {% for milestone, state in data.rows %}<tr><td class="day">{{ milestone.day|date:"Y-m-d" }}</td><td class="main"><a href="{% url 'milestone' milestone.pk %}">{{ milestone.name }}</a>{% if not box.block.project %} <span class="key">{{ milestone.project.key }}</span>{% endif %}{% if milestone.late %} <span class="late">late</span>{% elif state.too_late %} <span class="danger">in danger</span>{% endif %}</td><td class="num">{{ state.percent }} %</td></tr>
+  {% endfor %}
+</table>{% if data.count > data.rows|length %}<p class="hint">{{ data.count }} open milestones, the first {{ data.rows|length }} are shown</p>{% endif %}
+{% else %}<p class="empty">No open milestones.</p>{% endif %}

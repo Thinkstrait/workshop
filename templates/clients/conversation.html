@@ -1,0 +1,16 @@
+{% comment %}What was reported and written since. Needs: report, status, comments, photos, can_answer, form,
+answer_to (where the answer is sent), secret for somebody without an account.{% endcomment %}
+<div class="card">
+  <div class="heading"><p class="hint first">{{ report.project.name }}, reported on {{ report.at|date:"Y-m-d H:i" }}</p> <span class="status w-{{ status|slugify }}" data-testid="status">{{ status }}</span></div>
+  <div class="text">{{ report.text }}</div>
+  {% for photo in photos %}<div class="file"><a data-testid="download" href="{% if secret %}{% url 'guest-photo' secret photo.pk %}{% else %}{% url 'client-photo' report.pk photo.pk %}{% endif %}">{{ photo.name }}</a> <span class="hint">{{ photo.size|filesizeformat }}</span></div>{% endfor %}
+</div>
+<h2>Answers</h2>
+{% include "clients/comments.html" with empty="Nobody has answered yet." %}
+{% if can_answer %}
+<form method="post" action="{{ answer_to }}" novalidate class="after">
+  {% csrf_token %}
+  {% include "field.html" with field=form.answer %}
+  <div class="actions"><button data-testid="send-answer">Send</button></div>
+</form>
+{% endif %}

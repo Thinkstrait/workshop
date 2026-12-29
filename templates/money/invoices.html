@@ -1,0 +1,31 @@
+{% extends "money/page.html" %}
+{% block title %}Invoices{% endblock %}
+{% block name %}Invoices{% endblock %}
+{% block content %}
+<nav class="views" aria-label="State">
+  <a href="{% url 'invoices' %}"{% if not state %} class="now" aria-current="page"{% endif %}>all</a>
+  {% for one in states %}<a href="{% url 'invoices' %}?state={{ one }}"{% if state == one %} class="now" aria-current="page"{% endif %}>{{ one|word }}</a>
+  {% endfor %}
+</nav>
+<dl class="sums">
+  <div><dt>Not paid yet (€)</dt><dd>{{ to_come }}</dd></div>
+  <div><dt>Of this overdue, not paid after 30 days (€)</dt><dd>{{ late }}</dd></div>
+</dl>
+{% if invoices %}
+<table class="rows">
+  <thead><tr><th>Number</th><th>Date</th><th>Project</th><th class="num">Total (€)</th><th>State</th><th></th></tr></thead>
+  <tbody>
+  {% for invoice in invoices %}
+  <tr data-testid="invoice-row">
+    <td class="day"><span data-testid="invoice-number">{{ invoice.number }}</span></td>
+    <td class="day">{{ invoice.date|date:"Y-m-d" }}</td>
+    <td class="main"><span class="key">{{ invoice.project.key }}</span> {{ invoice.project.name }}{% if invoice.cancels %}<div class="hint">Cancellation of {{ invoice.cancels }}</div>{% elif invoice.cancellation %}<div class="hint">Cancelled by {{ invoice.cancellation }}</div>{% endif %}</td>
+    <td class="num" data-label="€"><span data-testid="total">{{ invoice.total }}</span></td>
+    <td><span class="status i-{{ invoice.state }}" data-testid="state">{{ invoice.state }}</span>{% if invoice.paid_on and invoice.counts %} <span class="hint">{{ invoice.paid_on|date:"Y-m-d" }}</span>{% endif %}</td>
+    <td class="end"><a class="button quiet" data-testid="open" href="{% url 'invoice' invoice.number %}" aria-label="Open {{ invoice.number }}">Open</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">{% if state %}No invoice is {{ state }}.{% else %}No invoices yet. Make the first one in a project, under “New invoice”.{% endif %}</p>{% endif %}
+{% endblock %}

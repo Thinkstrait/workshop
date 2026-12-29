@@ -1,0 +1,40 @@
+<section id="hours">
+  <div class="heading"><h2>Hours</h2>
+  {% if rights.work %}{% if hours.clock_here %}<span class="hint">Your clock is running for this task.</span>{% else %}<form method="post" action="{% url 'start-clock' task.pk %}">{% csrf_token %}<button class="quiet" data-testid="start-clock">Start the clock</button></form>{% endif %}{% endif %}</div>
+  <dl class="sums">
+    <div><dt>Used</dt><dd data-testid="time-used">{{ hours.used }}</dd></div>
+    <div><dt>Estimated</dt><dd>{{ hours.estimate|default:"–" }}</dd></div>
+    <div><dt>Left</dt><dd data-testid="time-left">{{ hours.left|default:"–" }}</dd></div>
+    {% if hours.over %}<div><span class="late" data-testid="over">more than estimated</span></div>{% endif %}
+  </dl>
+  {% if hours.used_below %}<p class="hint">{{ hours.used_below }} of the hours used {% if hours.used_below == "0:01" %}is{% else %}are{% endif %} from its subtasks.</p>{% endif %}
+  {% if hours.form %}
+  <form method="post" action="{% url 'add-time' task.pk %}" novalidate autocomplete="off" class="card inline">
+    {% csrf_token %}
+    {% include "hours/fields.html" with form=hours.form %}
+    <button data-testid="add-time">Add hours</button>
+  </form>
+  {% endif %}
+  {% if hours.rows %}
+  <table class="rows">
+    <thead><tr><th>Day</th><th class="num">Hours</th>{% if rights.reads_all %}<th class="num">Cost</th>{% endif %}<th>Who</th><th>Kind of work</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+    {% for entry in hours.rows %}
+    <tr data-testid="time-row">
+      <td class="day">{{ entry.day|date:"Y-m-d" }}</td>
+      <td class="num">{{ entry.time }}</td>
+      {% if rights.reads_all %}<td class="num" data-label="€"><span data-testid="cost">{{ entry.cost.text }}</span>{% if not entry.cost.known %} <span class="danger">no rate</span>{% endif %}</td>{% endif %}
+      <td>{{ entry.who }}</td>
+      <td>{{ entry.kind }}</td>
+      <td class="main">{{ entry.note }}</td>
+      <td class="end">{% if entry.can_change %}<div class="actions">
+        <a class="button quiet" data-testid="edit-time" href="{% url 'edit-time' task.pk entry.pk %}" aria-label="Edit {{ entry.time }} on {{ entry.day|date:'Y-m-d' }}">Edit</a>
+        <form method="post" action="{% url 'delete-time' task.pk entry.pk %}" data-confirm="Delete {{ entry.time }} of {{ entry.who }} on {{ entry.day|date:'Y-m-d' }}?">{% csrf_token %}<button class="quiet" data-testid="delete-time" aria-label="Delete {{ entry.time }} on {{ entry.day|date:'Y-m-d' }}">Delete</button></form>
+      </div>{% else %}<span class="tag">{% if entry.is_billed %}on an invoice{% elif rights.archived %}archive{% else %}month closed{% endif %}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if not rights.reads_all and hours.used != "0:00" %}<p class="hint">You only see your own entries here; the sums are those of everybody.</p>{% endif %}
+</section>

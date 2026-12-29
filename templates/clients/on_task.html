@@ -1,0 +1,18 @@
+<section class="card standing" id="for-clients">
+  {% with report=clients.report %}
+  {% if report %}
+  <p class="first"><b>Reported by {{ report.user.name }}</b>, {% if report.user.is_client %}a client{% else %}who has no account, with the public form{% endif %}, on {{ report.at|date:"Y-m-d H:i" }}. They read now: <b>{{ clients.simple_status }}</b></p>
+  {% if clients.answer or clients.solution %}
+  <dl class="sums">
+    {% if clients.answer %}<div><dt>Hours left for the first answer</dt><dd data-testid="answer-left">{{ clients.answer.text }}</dd></div>{% endif %}
+    {% if clients.solution %}<div><dt>Hours left for the solution</dt><dd data-testid="solution-left">{{ clients.solution.text }}</dd></div>{% endif %}
+    {% if clients.hurry %}<div><dt>Less than a quarter left</dt><dd><span class="danger" data-testid="hurry">hurry: {{ clients.hurry }}</span></dd></div>{% endif %}
+    {% if clients.too_late %}<div><dt>Time is over</dt><dd><span class="late" data-testid="too-late">too late: {{ clients.too_late }}</span></dd></div>{% endif %}
+  </dl>
+  {% endif %}
+  <p class="hint first">{% if report.answered_at %}First answer on {{ report.answered_at|date:"Y-m-d H:i" }}{% if report.answer_kept is not None %}, {% if report.answer_kept %}in time{% else %}too late{% endif %}{% endif %}. {% endif %}{% if report.solved_at %}Solved on {{ report.solved_at|date:"Y-m-d H:i" }}{% if report.solution_kept is not None %}, {% if report.solution_kept %}in time{% else %}too late{% endif %}{% endif %}. {% endif %}{% if clients.standing_still %}The clock for the solution stands still, because the task is “{{ task.status }}”. {% endif %}{% if clients.answer or clients.solution %}Only working hours count, Monday to Friday 8 to 17 without holidays.{% endif %}</p>
+  {% endif %}
+  {% endwith %}
+  {% if clients.accepted %}<p class="first" data-testid="accepted">{{ clients.accepted.text }}</p>{% if clients.accepted.stars %}{% include "clients/stars.html" with one=clients.accepted %}{% endif %}
+  {% elif clients.waits_since %}<p class="hint first">Clients can accept this since {{ clients.waits_since|date:"Y-m-d" }}. If nobody reacts for 14 days, it counts as accepted.</p>{% endif %}
+</section>
