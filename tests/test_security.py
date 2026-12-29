@@ -164,7 +164,7 @@ class LockingTest(SecurityTest):
 class SecondStepTest(SecurityTest):
     def test_as_others_calculate_it(self):
         # From RFC 6238, with SHA-1
-        secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # the public example of RFC 6238, gitleaks:allow
         for moment, code in ((59, "287082"), (1111111109, "081804"), (20000000000, "353130")):
             self.assertEqual(second_step.code_at(secret, moment // 30), code)
 
